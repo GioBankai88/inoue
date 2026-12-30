@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Diario Inoue" />
@@ -43,7 +43,7 @@
       background: linear-gradient(180deg, #0c1018 0%, #111622 100%);
       border-bottom: 1px solid #262f45;
       color: var(--text);
-      padding: 16px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 14px calc(16px + env(safe-area-inset-left, 0px));
       position: sticky;
       top: 0;
       z-index: 20;
@@ -138,7 +138,11 @@
       font-weight: 800;
     }
 
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px));
+    }
 
     .tabs {
       display: grid;
@@ -293,13 +297,44 @@
       color-scheme: dark;
     }
 
+    /* iPhone: i campi data/ora nativi hanno altezza e larghezza proprie e uscivano dalla griglia */
+    input[type="time"], .field input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      line-height: 1.3;
+      text-align: left;
+    }
+
+    .field input[type="date"] {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid #283248;
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #0b0f18;
+      color: var(--text);
+      color-scheme: dark;
+    }
+
+    input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+    /* iPhone ingrandisce la pagina se un campo ha testo sotto i 16px */
+    @media (max-width: 700px) {
+      input[type="number"], input[type="text"], input[type="time"], .field input[type="date"], textarea, select { font-size: 16px; }
+    }
+
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
       background: #0f1522;
     }
 
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
     .toggle-card {
       display: flex;
@@ -445,6 +480,7 @@
       right: 0;
       bottom: 0;
       background: rgba(11, 15, 24, 0.97);
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border-top: 1px solid rgba(245, 183, 0, 0.45);
       padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
@@ -470,6 +506,7 @@
       left: 0;
       right: 0;
       background: rgba(11, 15, 24, 0.94);
+      -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
@@ -560,15 +597,32 @@
     .visit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
     .visit-date { font-weight: 800; color: #f8fafc; font-size: 0.92rem; }
     .visit-cost { font-weight: 800; color: var(--primary); font-size: 0.92rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .visit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .visit-block { margin-top: 8px; font-size: 0.82rem; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; }
+    .visit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .visit-block { margin-top: 8px; font-size: 0.82rem; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+    .visit-head > * { min-width: 0; }
+    .banner span, .day-sheet-text, .hint { overflow-wrap: anywhere; }
+
+    .conn-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 0.8rem;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .conn-row:last-child { border-bottom: none; }
+    .conn-row b { color: #f1f5f9; }
+    .conn-ok { color: #86efac; }
+    .conn-warn { color: #fcd34d; }
+    .conn-err { color: #fca5a5; }
     .visit-block-label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--primary); margin-bottom: 1px; white-space: normal; }
 
     .hidden { display: none !important; }
 
     .toast {
       position: fixed;
-      top: 76px;
+      top: calc(76px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: var(--primary);
@@ -907,6 +961,14 @@
     </div>
 
     <div class="card">
+      <div class="section-title">🔌 Connessione Google Fogli</div>
+      <div class="hint" id="connStatus" style="margin:0 0 8px;"></div>
+      <div id="connResults" style="margin-bottom:8px;"></div>
+      <button type="button" class="btn-secondary" style="width:100%" id="connTestBtn" onclick="testConnection()">Prova connessione</button>
+      <div class="hint" style="margin-top:6px;">Controlla rete, script, foglio del diario e foglio Visite, e spiega cosa non va.</div>
+    </div>
+
+    <div class="card">
       <div class="section-title">📅 Storico registrazioni (<span id="countRecords">0</span>)</div>
       <div class="history-table-wrap">
         <table>
@@ -940,7 +1002,7 @@
       <div class="row-2">
         <div class="field">
           <label for="visitDateInput">Data</label>
-          <input type="date" id="visitDateInput" style="width:100%;padding:10px 11px;border:1.5px solid #283248;border-radius:11px;font-size:0.95rem;font-family:inherit;background:#0b0f18;color:var(--text);color-scheme:dark;" />
+          <input type="date" id="visitDateInput" />
         </div>
         <div class="field">
           <label for="visitCostInput">Costo (€)</label>
@@ -1025,7 +1087,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyBLoN0Gp3ZxcF_m67s_hGD5iIcwybehDZoIN8xpUL7lG0eOgIuZIRdBM2xoCEvSM/exec";
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzA5exzaSAmr7248g91WpBAj6ROtE0OWhkRnOVgLTgqe_gLt4CEXBhfrCXvy4C_BtU/exec";
 
   const START_DATE = "2026-12-31";
   const LOCAL_KEY = "diario_inoue_senvelgo_v5";   // stessa chiave della v5: i dati locali restano
@@ -1275,6 +1337,7 @@
     loadVisitsLocal();
     resetVisitForm();
     renderVisits();
+    renderConnStatus();
 
     document.getElementById("tabCharts").addEventListener("click", onChartTap);
 
@@ -1452,9 +1515,11 @@
     }
     setSyncStatus("offline", "Sincronizzo...");
     try {
-      const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
-      const json = await res.json();
-      if (json && json.status === "ok" && json.data) {
+      const json = await fetchScriptJson("");
+      if (json.data && typeof json.data === "object") {
+        lastSyncError = "";
+        lastSyncOk = new Date();
+        renderConnStatus();
         entries = Object.assign({}, entries, sanitizeEntries(json.data));
         localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
         if (!useDemoData) loadDateIntoForm(document.getElementById("entryDate").value);
@@ -1465,11 +1530,14 @@
         if (notify) showToast("Dati sincronizzati");
         loadVisitsFromCloud();
       } else {
-        setSyncStatus("error", "Errore lettura");
+        throw new Error("Lo script non ha restituito i dati del diario");
       }
     } catch (e) {
-      setSyncStatus("error", "Offline / Errore");
-      if (notify) showToast("Offline: uso copia locale");
+      const offline = navigator.onLine === false;
+      lastSyncError = offline ? "Telefono offline" : e.message;
+      renderConnStatus();
+      setSyncStatus("error", offline ? "Offline" : "Errore Google");
+      if (notify) showToast(offline ? "Offline: uso copia locale" : "Errore Google: dettagli in Storico");
     }
   }
 
@@ -2118,7 +2186,9 @@
     document.getElementById("visitEditActions").classList.remove("hidden");
     setDeleteArmed(false);
     renderVisits();
-    document.getElementById("visitFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    const card = document.getElementById("visitFormCard");
+    const headerH = document.querySelector("header").offsetHeight;
+    window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - headerH - 10, behavior: "smooth" });
   }
 
   async function saveVisit() {
@@ -2201,9 +2271,8 @@
   async function loadVisitsFromCloud() {
     if (!isConfigured()) { renderVisits(); return; }
     try {
-      const res = await fetch(APPS_SCRIPT_URL + "?type=visits&t=" + Date.now());
-      const json = await res.json();
-      if (json && json.status === "ok" && Array.isArray(json.visits)) {
+      const json = await fetchScriptJson("type=visits");
+      if (Array.isArray(json.visits)) {
         visitsCloudReady = true;
         try { localStorage.setItem(VISITS_CLOUD_KEY, "1"); } catch (e) {}
         const cloudIds = new Set();
@@ -2232,7 +2301,7 @@
         });
         saveVisitsLocal();
         await syncVisits();
-      } else if (json && json.status === "ok") {
+      } else {
         // Risposta del vecchio script, senza visite: il foglio "Visite" non è ancora attivo
         visitsCloudReady = false;
         try { localStorage.removeItem(VISITS_CLOUD_KEY); } catch (e) {}
@@ -2305,6 +2374,695 @@
     const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     deliverFile(blob, "visite_inoue_" + todayStr() + ".csv", "Visite esportate (.csv)");
+  }
+
+  /* =================== ROBUSTEZZA DATI & ERRORI =================== */
+  // I dati che arrivano da Google Fogli possono avere date come "Thu Dec 31 2026 ..." o
+  // "2026-12-30T23:00:00.000Z", e Sì/No come testo. Qui vengono riportati tutti al formato
+  // dell'app (AAAA-MM-GG, vero/falso), altrimenti grafici e storico possono bloccarsi.
+
+  function ymdLocal(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function normalizeDateKey(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const s = String(v).trim();
+    let key = null, m;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) key = s;
+    else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) key = m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    else {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) key = ymdLocal(d);
+    }
+    if (!key) return null;
+    const y = parseInt(key.slice(0, 4), 10);
+    if (y < 2020 || y > 2100) return null;
+    if (dateKeyOffset(key, 0) !== key) return null; // es. 31/02
+    return key;
+  }
+
+  function toBool(v) {
+    if (v === true) return true;
+    if (typeof v === "number") return v !== 0;
+    return ["true", "sì", "si", "yes", "1", "x", "vero"].includes(String(v ?? "").trim().toLowerCase());
+  }
+
+  function normTime(v) {
+    if (!v) return "";
+    const s = String(v).trim();
+    const m = s.match(/^(\d{1,2}):(\d{2})/);
+    if (m) return m[1].padStart(2, "0") + ":" + m[2];
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    return "";
+  }
+
+  function sanitizeEntries(obj) {
+    const out = {};
+    if (!obj || typeof obj !== "object") return out;
+    Object.keys(obj).forEach(k => {
+      const r = obj[k];
+      if (!r || typeof r !== "object") return;
+      const key = normalizeDateKey(r.date) || normalizeDateKey(k);
+      if (!key) return;
+      const clean = Object.assign({}, r, {
+        date: key,
+        senvelgo: toBool(r.senvelgo),
+        vomit: toBool(r.vomit),
+        lethargy: toBool(r.lethargy),
+        doseTime: normTime(r.doseTime)
+      });
+      ["weight", "water", "dose", "ketones", "food", "notes"].forEach(f => {
+        if (clean[f] === null || clean[f] === undefined) clean[f] = "";
+      });
+      out[key] = clean;
+    });
+    return out;
+  }
+
+  function showError(err) {
+    const msg = err && err.message ? err.message : String(err);
+    const el = document.getElementById("errorBanner");
+    if (!el) return;
+    el.innerHTML = "⚠️ <span><strong>Errore:</strong> " + escapeHtml(msg) + " (tocca per chiudere)</span>";
+    el.classList.remove("hidden");
+  }
+
+  window.addEventListener("error", e => showError(e.error || e.message));
+  window.addEventListener("unhandledrejection", e => {
+    const r = e.reason;
+    if (r && (r.name === "AbortError" || /fetch|network|load failed/i.test(String(r.message || r)))) return;
+    showError(r);
+  });
+
+  // Su telefono apre il menu Condividi (funziona anche dall'icona sulla Home), altrimenti scarica.
+  async function deliverFile(blob, filename, okMsg) {
+    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare && typeof File !== "undefined") {
+      try {
+        const file = new File([blob], filename, { type: blob.type });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          showToast(okMsg);
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.target = "_blank";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    showToast(okMsg);
+  }
+
+  /* =================== PDF RIEPILOGO (senza librerie) =================== */
+
+  let pdfRange = 14;
+
+  function setPdfRange(n) {
+    pdfRange = n;
+    document.querySelectorAll("#pdfRangeGroup .chip-btn").forEach(b =>
+      b.classList.toggle("selected", parseInt(b.dataset.range, 10) === n));
+  }
+
+  const WIN_ANSI = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151, "™": 153 };
+
+  function pdfClean(s) {
+    let out = "";
+    for (const ch of String(s ?? "")) {
+      const c = ch.codePointAt(0);
+      if (c === 10 || c === 13 || c === 9) out += " ";
+      else if ((c >= 32 && c < 127) || (c >= 160 && c <= 255) || WIN_ANSI[ch]) out += ch;
+    }
+    return out.replace(/\s+/g, " ").trim();
+  }
+
+  function pdfStr(s) {
+    let out = "";
+    for (const ch of pdfClean(s)) {
+      const c = ch.codePointAt(0);
+      const t = String.fromCharCode(WIN_ANSI[ch] || c);
+      out += (t === "\\" || t === "(" || t === ")") ? "\\" + t : t;
+    }
+    return out;
+  }
+
+  function pdfTextWidth(s, size, bold) {
+    let w = 0;
+    for (const ch of pdfClean(s)) {
+      if (ch === " ") w += 0.278;
+      else if ("ijl.,:;'|!".includes(ch)) w += 0.24;
+      else if ("ftrI()[]-/".includes(ch)) w += 0.333;
+      else if ("mwMW".includes(ch)) w += 0.86;
+      else if (ch >= "A" && ch <= "Z") w += 0.68;
+      else if (ch >= "0" && ch <= "9") w += 0.556;
+      else w += 0.54;
+    }
+    return w * size * (bold ? 1.07 : 1);
+  }
+
+  function pdfWrap(s, maxW, size, bold) {
+    const words = pdfClean(s).split(" ").filter(Boolean);
+    const lines = [];
+    let cur = "";
+    words.forEach(w => {
+      const test = cur ? cur + " " + w : w;
+      if (pdfTextWidth(test, size, bold) <= maxW || !cur) cur = test;
+      else { lines.push(cur); cur = w; }
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [""];
+  }
+
+  function pdfTrunc(s, maxW, size, bold) {
+    let t = pdfClean(s);
+    if (pdfTextWidth(t, size, bold) <= maxW) return t;
+    while (t.length > 1 && pdfTextWidth(t + "…", size, bold) > maxW) t = t.slice(0, -1);
+    return t + "…";
+  }
+
+  function createPdf() {
+    const W = 595.28, H = 841.89;
+    const pages = [];
+    let ops = null;
+    const f = v => String(Math.round(v * 100) / 100);
+    const col = c => c.map(f).join(" ");
+    return {
+      W, H, pages,
+      addPage() { ops = []; pages.push(ops); },
+      usePage(i) { ops = pages[i]; },
+      text(x, y, s, o = {}) {
+        const size = o.size || 9, bold = !!o.bold;
+        let tx = x;
+        if (o.align === "right") tx = x - pdfTextWidth(s, size, bold);
+        else if (o.align === "center") tx = x - pdfTextWidth(s, size, bold) / 2;
+        ops.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + col(o.color || [0.1, 0.12, 0.16]) + " rg " + f(tx) + " " + f(H - y) + " Td (" + pdfStr(s) + ") Tj ET");
+      },
+      line(x1, y1, x2, y2, o = {}) {
+        ops.push("q " + f(o.w || 0.6) + " w " + col(o.color || [0.85, 0.86, 0.89]) + " RG " + (o.dash ? "[3 2] 0 d " : "") + f(x1) + " " + f(H - y1) + " m " + f(x2) + " " + f(H - y2) + " l S Q");
+      },
+      poly(pts, o = {}) {
+        if (pts.length < 2) return;
+        ops.push("q " + f(o.w || 1.3) + " w 1 J 1 j " + col(o.color) + " RG " + pts.map((p, i) => f(p[0]) + " " + f(H - p[1]) + (i ? " l" : " m")).join(" ") + " S Q");
+      },
+      rect(x, y, w, h, o = {}) {
+        let s = "q ";
+        if (o.fill) s += col(o.fill) + " rg ";
+        if (o.stroke) s += f(o.w || 0.6) + " w " + col(o.stroke) + " RG ";
+        s += f(x) + " " + f(H - y - h) + " " + f(w) + " " + f(h) + " re " + (o.fill && o.stroke ? "B" : (o.fill ? "f" : "S")) + " Q";
+        ops.push(s);
+      },
+      dot(x, y, r, c) {
+        const k = 0.5523 * r, cy = H - y;
+        ops.push("q " + col(c) + " rg " + f(x + r) + " " + f(cy) + " m "
+          + f(x + r) + " " + f(cy + k) + " " + f(x + k) + " " + f(cy + r) + " " + f(x) + " " + f(cy + r) + " c "
+          + f(x - k) + " " + f(cy + r) + " " + f(x - r) + " " + f(cy + k) + " " + f(x - r) + " " + f(cy) + " c "
+          + f(x - r) + " " + f(cy - k) + " " + f(x - k) + " " + f(cy - r) + " " + f(x) + " " + f(cy - r) + " c "
+          + f(x + k) + " " + f(cy - r) + " " + f(x + r) + " " + f(cy - k) + " " + f(x + r) + " " + f(cy) + " c f Q");
+      },
+      build() {
+        const objs = [];
+        objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+        objs[2] = "<< /Type /Pages /Kids [" + pages.map((_, i) => (5 + i * 2) + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
+        objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+        objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+        pages.forEach((p, i) => {
+          const content = p.join("\n");
+          objs[5 + i * 2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + f(W) + " " + f(H) + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>";
+          objs[6 + i * 2] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+        });
+        let out = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n";
+        const offsets = [];
+        for (let i = 1; i < objs.length; i++) {
+          offsets[i] = out.length;
+          out += i + " 0 obj\n" + objs[i] + "\nendobj\n";
+        }
+        const xref = out.length;
+        out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+        for (let i = 1; i < objs.length; i++) out += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+        out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+        const bytes = new Uint8Array(out.length);
+        for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+        return new Blob([bytes], { type: "application/pdf" });
+      }
+    };
+  }
+
+  function niceScale(minV, maxV) {
+    if (maxV <= minV) maxV = minV + 1;
+    const raw = (maxV - minV) / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(st => st >= raw - 1e-9);
+    const lo = Math.floor(minV / step + 1e-9) * step;
+    const hi = Math.ceil(maxV / step - 1e-9) * step;
+    let dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    if (Math.abs(step * Math.pow(10, dec) - Math.round(step * Math.pow(10, dec))) > 1e-6) dec++;
+    return { lo, hi, step, dec };
+  }
+
+  function buildReportPdf() {
+    const active = getActiveEntries();
+    const keys = Object.keys(active).sort();
+    const today = todayStr();
+    const firstKey = keys.length ? keys[0] : START_DATE;
+    const lastKey = keys.length ? keys[keys.length - 1] : today;
+    const origin = firstKey < START_DATE ? firstKey : START_DATE;
+    let end = lastKey > today ? lastKey : today;
+    if (end < origin) end = origin;
+    let start = pdfRange === 0 ? origin : dateKeyOffset(end, -(pdfRange - 1));
+    if (start < origin) start = origin;
+
+    const days = [];
+    let guard = 0;
+    for (let d = start; d <= end && guard < 4000; d = dateKeyOffset(d, 1), guard++) days.push(d);
+    const recDays = days.filter(d => active[d]);
+    const R = d => active[d];
+
+    // ---- statistiche ----
+    const therapyDays = recDays.filter(d => getDayNumber(d) >= 1);
+    const givenDays = therapyDays.filter(d => R(d).senvelgo);
+    const missedDays = therapyDays.filter(d => !R(d).senvelgo);
+    const weights = recDays.map(d => ({ d, v: numOrNull(R(d).weight) })).filter(x => x.v !== null);
+    const waters = recDays.map(d => ({ d, v: numOrNull(R(d).water) })).filter(x => x.v !== null);
+    const refWeight = getLatestWeight();
+    const threshold = Math.round(refWeight * 50);
+    const overDays = waters.filter(x => x.v > threshold);
+    const countOf = (field, val) => recDays.filter(d => R(d)[field] === val).length;
+    const ketTests = recDays.filter(d => R(d).ketones);
+    const ketPos = ketTests.filter(d => R(d).ketones !== "Negativo");
+    const symptoms = recDays.filter(d => R(d).vomit || R(d).lethargy);
+    const sadDays = recDays.filter(d => R(d).mood === "Abbattuto");
+    const short = d => formatShortDateIT(d);
+    const listDates = (arr, fn) => arr.length ? arr.slice(0, 12).map(fn || short).join(", ") + (arr.length > 12 ? " e altri " + (arr.length - 12) : "") : "";
+    const kg = v => fmtNum(v, 2) + " kg";
+    const eur = v => "€ " + fmtNum(numOrNull(v) || 0, 2);
+    const nGiorni = n => n === 1 ? "1 giorno" : n + " giorni";
+
+    const pdf = createPdf();
+    const W = pdf.W, H = pdf.H, M = 40, CW = W - 2 * M;
+    const INK = [0.1, 0.12, 0.16], MUTED = [0.43, 0.46, 0.52], GOLD = [0.96, 0.72, 0], GOLD_TXT = [0.62, 0.44, 0],
+      RED = [0.84, 0.16, 0.16], AMBER = [0.88, 0.5, 0.02], GREEN = [0.1, 0.62, 0.3], BLUE = [0.15, 0.56, 0.86],
+      DARK = [0.07, 0.09, 0.13], GRID = [0.88, 0.89, 0.92], ZEBRA = [0.965, 0.97, 0.98], EMPTY = [0.9, 0.91, 0.93];
+    const bottomLimit = H - 52;
+    let y = 0;
+
+    function newPage(first) {
+      pdf.addPage();
+      if (first) {
+        pdf.rect(0, 0, W, 78, { fill: DARK });
+        pdf.dot(M + 4, 30, 4, GOLD);
+        pdf.text(M + 14, 34, "Diario Inoue - Riepilogo terapia" + (useDemoData ? " (DATI FITTIZI)" : ""), { size: 17, bold: true, color: [0.97, 0.98, 1] });
+        pdf.text(M, 54, "Senvelgo 0,3 ml/giorno  •  Inizio terapia " + formatDateIT(START_DATE), { size: 9.5, color: [0.75, 0.79, 0.86] });
+        pdf.text(M, 68, "Periodo: " + formatDateIT(start) + " - " + formatDateIT(end) + "  (" + nGiorni(days.length) + ", " + recDays.length + (recDays.length === 1 ? " registrato)" : " registrati)"), { size: 9.5, bold: true, color: GOLD });
+        pdf.text(W - M, 34, "Per: Dott.ssa Toresi", { size: 9.5, bold: true, color: [0.97, 0.98, 1], align: "right" });
+        pdf.text(W - M, 48, "AniCura Novara", { size: 9, color: [0.75, 0.79, 0.86], align: "right" });
+        pdf.text(W - M, 68, "Creato il " + formatDateIT(today), { size: 8.5, color: [0.75, 0.79, 0.86], align: "right" });
+        y = 100;
+      } else {
+        pdf.text(M, 32, "Diario Inoue - Riepilogo " + formatDateIT(start) + " - " + formatDateIT(end), { size: 9, bold: true, color: MUTED });
+        pdf.rect(M, 38, CW, 1.2, { fill: GOLD });
+        y = 58;
+      }
+    }
+
+    function ensure(h) { if (y + h > bottomLimit) newPage(false); }
+
+    function section(title) {
+      ensure(40);
+      y += 6;
+      pdf.text(M, y + 10, title, { size: 12, bold: true, color: INK });
+      pdf.rect(M, y + 15, 26, 2, { fill: GOLD });
+      y += 26;
+    }
+
+    newPage(true);
+
+    // ---- Riepilogo ----
+    section("Riepilogo del periodo");
+    const rows = [];
+    rows.push(["Dosi Senvelgo", therapyDays.length
+      ? givenDays.length + " su " + nGiorni(therapyDays.length) + (therapyDays.length === 1 ? " registrato" : " registrati") + (missedDays.length ? "  -  non date: " + listDates(missedDays) : "  -  nessuna dose saltata")
+      : "Nessun giorno di terapia registrato nel periodo", missedDays.length ? RED : INK]);
+    if (weights.length) {
+      const ws = weights.map(x => x.v);
+      const delta = weights[weights.length - 1].v - weights[0].v;
+      rows.push(["Peso", "da " + kg(weights[0].v) + " (" + short(weights[0].d) + ") a " + kg(weights[weights.length - 1].v) + " (" + short(weights[weights.length - 1].d) + ")"
+        + "  -  variazione " + (delta > 0.004 ? "+" : (delta < -0.004 ? "-" : "")) + kg(Math.abs(delta))
+        + "  -  min " + kg(Math.min.apply(null, ws)) + ", max " + kg(Math.max.apply(null, ws)) + " (" + ws.length + " pesate)", delta < -0.004 ? RED : INK]);
+    } else rows.push(["Peso", "Nessuna pesata nel periodo", MUTED]);
+    if (waters.length) {
+      const vs = waters.map(x => x.v);
+      const avg = Math.round(vs.reduce((a, b) => a + b, 0) / vs.length);
+      rows.push(["Acqua bevuta", "Media " + avg + " ml/giorno  (min " + Math.min.apply(null, vs) + ", max " + Math.max.apply(null, vs) + ")  -  soglia " + threshold + " ml (50 ml/kg su " + fmtNum(refWeight, 2) + " kg)"
+        + "  -  giorni sopra soglia: " + overDays.length + (overDays.length ? " (" + listDates(overDays.map(x => x.d)) + ")" : ""), avg > threshold ? RED : INK]);
+    } else rows.push(["Acqua bevuta", "Nessun dato nel periodo", MUTED]);
+    rows.push(["Pipì", "Poca (0-1): " + countOf("pee", "Poca") + "   Normale (2-3): " + countOf("pee", "Normale") + "   Tanta (4+): " + countOf("pee", "Tanta") + " giorni", countOf("pee", "Tanta") ? AMBER : INK]);
+    rows.push(["Umore", sadDays.length ? "Abbattuto " + sadDays.length + " giorni (" + listDates(sadDays) + "), normale " + countOf("mood", "Normale") : "Sempre normale (" + countOf("mood", "Normale") + " giorni)", sadDays.length ? RED : INK]);
+    rows.push(["Appetito", "Poco: " + countOf("appetite", "Poco") + "   Normale: " + countOf("appetite", "Normale") + "   Tanto: " + countOf("appetite", "Tanto") + " giorni", countOf("appetite", "Poco") ? AMBER : INK]);
+    rows.push(["Attività", "Normale: " + countOf("activity", "Normale") + "   Poco attivo: " + countOf("activity", "Poco attivo") + "   Iperattivo: " + countOf("activity", "Iperattivo") + " giorni", INK]);
+    rows.push(["Chetoni urine", ketTests.length + " test" + (ketPos.length ? "  -  POSITIVI: " + listDates(ketPos, d => short(d) + " (" + R(d).ketones + ")") : "  -  tutti negativi"), ketPos.length ? RED : INK]);
+    rows.push(["Vomito / letargia", symptoms.length ? listDates(symptoms, d => short(d) + " (" + [R(d).vomit ? "vomito" : "", R(d).lethargy ? "letargia" : ""].filter(Boolean).join(", ") + ")") : "Nessun episodio", symptoms.length ? RED : INK]);
+
+    const labelW = 108, valW = CW - labelW - 12;
+    rows.forEach((r, i) => {
+      const lines = pdfWrap(r[1], valW, 9, false);
+      const h = lines.length * 12 + 8;
+      ensure(h);
+      if (i % 2 === 0) pdf.rect(M, y, CW, h, { fill: ZEBRA });
+      pdf.text(M + 6, y + 13, r[0], { size: 9, bold: true, color: INK });
+      lines.forEach((ln, li) => pdf.text(M + labelW, y + 13 + li * 12, ln, { size: 9, color: r[2] }));
+      y += h;
+    });
+    y += 8;
+
+    // ---- Grafici ----
+    function lineChart(title, points, o) {
+      const ch = 112;
+      ensure(ch + 46);
+      pdf.text(M, y + 10, title, { size: 10, bold: true, color: INK });
+      y += 18;
+      const x0 = M + 36, x1 = M + CW, top = y, bottom = y + ch;
+      const n = days.length, band = (x1 - x0) / n, cx = i => x0 + (i + 0.5) * band;
+      const vals = points.map(p => p.v);
+      if (o.threshold !== undefined) vals.push(o.threshold);
+      if (!points.length) {
+        pdf.rect(x0, top, x1 - x0, ch, { stroke: GRID });
+        pdf.text((x0 + x1) / 2, top + ch / 2, "Nessun dato nel periodo", { size: 9, color: MUTED, align: "center" });
+        y = bottom + 24;
+        return;
+      }
+      let lo = o.minZero ? 0 : Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+      if (o.minZero) hi *= 1.1; else { const pad = Math.max((hi - lo) * 0.2, o.minPad); lo -= pad; hi += pad; }
+      const sc = niceScale(lo, hi);
+      const yAt = v => bottom - ((v - sc.lo) / (sc.hi - sc.lo)) * ch;
+      for (let t = sc.lo; t <= sc.hi + 1e-9; t += sc.step) {
+        pdf.line(x0, yAt(t), x1, yAt(t), { color: GRID, w: 0.5 });
+        pdf.text(x0 - 5, yAt(t) + 2.5, fmtNum(t, sc.dec), { size: 7, color: MUTED, align: "right" });
+      }
+      if (o.threshold !== undefined) pdf.line(x0, yAt(o.threshold), x1, yAt(o.threshold), { color: GOLD, w: 1, dash: true });
+      (o.markers || []).forEach(i => pdf.rect(cx(i) - 1.6, bottom - 7, 3.2, 7, { fill: RED }));
+      const idx = d => days.indexOf(d);
+      const pts = points.map(p => [cx(idx(p.d)), yAt(p.v), p.v]);
+      pdf.poly(pts, { color: o.color, w: 1.4 });
+      const r = n <= 45 ? 2 : (n <= 120 ? 1.3 : 0);
+      if (r) pts.forEach(p => pdf.dot(p[0], p[1], r, o.threshold !== undefined && p[2] > o.threshold ? RED : o.color));
+      const maxLabels = Math.max(2, Math.floor((x1 - x0) / 48));
+      const step = Math.max(1, Math.ceil(n / maxLabels));
+      for (let i = 0; i < n; i += step) pdf.text(Math.min(Math.max(cx(i), x0 + 12), x1 - 12), bottom + 10, short(days[i]), { size: 7, color: MUTED, align: "center" });
+      y = bottom + 16;
+      if (o.legend) {
+        let lx = x0;
+        o.legend.forEach(([c, label, dashed]) => {
+          if (dashed) pdf.line(lx, y + 3, lx + 12, y + 3, { color: c, w: 1, dash: true });
+          else pdf.rect(lx, y, 7, 7, { fill: c });
+          pdf.text(lx + (dashed ? 16 : 10), y + 6.5, label, { size: 7.5, color: MUTED });
+          lx += (dashed ? 16 : 10) + pdfTextWidth(label, 7.5) + 14;
+        });
+        y += 14;
+      }
+      y += 10;
+    }
+
+    section("Grafici");
+    lineChart("Peso (kg)", weights, {
+      color: GOLD_TXT, minPad: 0.08, markers: ketPos.map(d => days.indexOf(d)),
+      legend: [[GOLD_TXT, "Peso"], [RED, "Chetoni positivi"]]
+    });
+    lineChart("Acqua bevuta (ml/giorno)", waters, {
+      color: BLUE, minZero: true, threshold: threshold,
+      legend: [[BLUE, "Acqua"], [RED, "Sopra soglia"], [GOLD, "Soglia " + threshold + " ml", true]]
+    });
+
+    // strisce giornaliere
+    const stripRows = [
+      ["Senvelgo", r => r.senvelgo ? GREEN : (getDayNumber(r.date) >= 1 ? RED : EMPTY)],
+      ["Pipì", r => r.pee === "Tanta" ? AMBER : (r.pee === "Poca" ? BLUE : (r.pee ? GREEN : EMPTY))],
+      ["Umore", r => r.mood === "Abbattuto" ? RED : (r.mood ? GREEN : EMPTY)],
+      ["Appetito", r => r.appetite === "Poco" ? AMBER : (r.appetite === "Tanto" ? BLUE : (r.appetite ? GREEN : EMPTY))],
+      ["Attività", r => r.activity === "Poco attivo" ? AMBER : (r.activity === "Iperattivo" ? BLUE : (r.activity ? GREEN : EMPTY))],
+      ["Sintomi", r => (r.vomit || r.lethargy) ? RED : GREEN]
+    ];
+    const sH = stripRows.length * 13 + 40;
+    ensure(sH + 20);
+    pdf.text(M, y + 10, "Giorno per giorno", { size: 10, bold: true, color: INK });
+    y += 18;
+    {
+      const x0 = M + 46, x1 = M + CW, n = days.length, band = (x1 - x0) / n;
+      const cw = band >= 3 ? band * 0.82 : band;
+      stripRows.forEach(([label, fn], ri) => {
+        const ry = y + ri * 13;
+        pdf.text(x0 - 5, ry + 7.5, label, { size: 7.5, color: MUTED, align: "right" });
+        days.forEach((d, i) => {
+          const r = active[d];
+          const c = r ? fn(Object.assign({ date: d }, r)) : EMPTY;
+          pdf.rect(x0 + i * band + (band - cw) / 2, ry, cw, 9.5, { fill: c });
+        });
+      });
+      y += stripRows.length * 13;
+      const maxLabels = Math.max(2, Math.floor((x1 - x0) / 48));
+      const step = Math.max(1, Math.ceil(n / maxLabels));
+      for (let i = 0; i < n; i += step) pdf.text(Math.min(Math.max(x0 + (i + 0.5) * band, x0 + 12), x1 - 12), y + 8, short(days[i]), { size: 7, color: MUTED, align: "center" });
+      y += 16;
+      let lx = x0;
+      [[GREEN, "Normale / dose data"], [AMBER, "Attenzione (poco appetito, pipì tanta…)"], [BLUE, "Pipì poca / tanto appetito / iperattivo"], [RED, "Allerta / dose non data"], [EMPTY, "Non registrato"]].forEach(([c, label]) => {
+        const w = 10 + pdfTextWidth(label, 7) + 12;
+        if (lx + w > x1) { lx = x0; y += 11; }
+        pdf.rect(lx, y, 7, 7, { fill: c });
+        pdf.text(lx + 10, y + 6.5, label, { size: 7, color: MUTED });
+        lx += w;
+      });
+      y += 22;
+    }
+
+    // ---- Tabella giornaliera ----
+    section("Registro giornaliero");
+    const cols = [
+      ["Data", 44], ["G.", 18], ["Senvelgo", 70], ["Peso", 38], ["Chetoni", 38], ["Acqua", 38],
+      ["Pipì", 40], ["Umore", 46], ["Appetito", 40], ["Attività", 48], ["Allerte", 0]
+    ];
+    const fixed = cols.reduce((a, c) => a + c[1], 0);
+    cols[cols.length - 1][1] = CW - fixed;
+    const rowH = 13, fs = 7.2;
+    function tableHeader() {
+      pdf.rect(M, y, CW, rowH + 2, { fill: DARK });
+      let x = M;
+      cols.forEach(([t, w]) => { pdf.text(x + 3, y + 10, t, { size: fs, bold: true, color: GOLD }); x += w; });
+      y += rowH + 2;
+    }
+    ensure(rowH * 3);
+    tableHeader();
+    days.forEach((d, i) => {
+      if (y + rowH > bottomLimit) { newPage(false); tableHeader(); }
+      const r = active[d];
+      if (i % 2 === 1) pdf.rect(M, y, CW, rowH, { fill: ZEBRA });
+      const dn = getDayNumber(d);
+      const cells = [[formatDateIT(d).slice(0, 6) + formatDateIT(d).slice(8), INK, true], [dn >= 1 ? String(dn) : "-", MUTED]];
+      if (!r) {
+        cells.push(["non registrato", MUTED]);
+      } else {
+        const w = numOrNull(r.weight), wa = numOrNull(r.water);
+        const alerts = [r.vomit ? "Vomito" : "", r.lethargy ? "Letargia" : ""].filter(Boolean).join(", ");
+        cells.push(
+          [r.senvelgo ? "Sì" + (r.givenBy ? " " + r.givenBy : "") + (r.doseTime ? " " + r.doseTime : "") : (dn >= 1 ? "NO" : "-"), r.senvelgo ? GREEN : (dn >= 1 ? RED : MUTED), !r.senvelgo && dn >= 1],
+          [w !== null ? fmtNum(w, 2) : "-", INK],
+          [r.ketones || "-", r.ketones && r.ketones !== "Negativo" ? RED : INK, r.ketones && r.ketones !== "Negativo"],
+          [wa !== null ? wa + " ml" : "-", wa !== null && wa > threshold ? RED : INK],
+          [r.pee || "-", r.pee === "Tanta" ? AMBER : INK],
+          [r.mood || "-", r.mood === "Abbattuto" ? RED : INK],
+          [r.appetite || "-", r.appetite === "Poco" ? AMBER : INK],
+          [r.activity || "-", r.activity && r.activity !== "Normale" ? AMBER : INK],
+          [alerts || "-", alerts ? RED : INK, !!alerts]
+        );
+      }
+      let x = M;
+      cells.forEach((c, ci) => {
+        const w = ci < cols.length ? cols[ci][1] : 0;
+        pdf.text(x + 3, y + 9.2, pdfTrunc(c[0], (r || ci < 2 ? w : 200) - 5, fs, !!c[2]), { size: fs, color: c[1], bold: !!c[2] });
+        x += w;
+      });
+      pdf.line(M, y + rowH, M + CW, y + rowH, { color: GRID, w: 0.4 });
+      y += rowH;
+    });
+    y += 10;
+
+    // ---- Alimentazione e note: solo i cambi di cibo e i giorni con note ----
+    let prevFood = null;
+    const noteDays = recDays.filter(d => {
+      const food = pdfClean(R(d).food || "");
+      const changed = food && food !== prevFood;
+      if (food) prevFood = food;
+      return changed || R(d).notes;
+    });
+    if (noteDays.length) {
+      section("Cambi di alimentazione e note");
+      let lastFood = null;
+      noteDays.forEach(d => {
+        const r = R(d);
+        const parts = [];
+        const food = pdfClean(r.food || "");
+        if (food && food !== lastFood) { parts.push("Cibo da questo giorno: " + food); lastFood = food; }
+        if (r.notes) parts.push("Note: " + r.notes);
+        const lines = pdfWrap(parts.join("   •   "), CW - 62, 8.5, false);
+        ensure(lines.length * 11 + 6);
+        pdf.text(M, y + 9, formatDateIT(d), { size: 8.5, bold: true, color: r.notes ? INK : MUTED });
+        lines.forEach((ln, li) => pdf.text(M + 62, y + 9 + li * 11, ln, { size: 8.5, color: INK }));
+        y += lines.length * 11 + 5;
+      });
+      y += 6;
+    }
+
+    // ---- Visite ----
+    const periodVisits = Object.values(visits).filter(v => v.visitDate && v.visitDate >= start && v.visitDate <= end)
+      .sort((a, b) => a.visitDate.localeCompare(b.visitDate));
+    section("Visite ed esami nel periodo");
+    if (!periodVisits.length) {
+      ensure(16);
+      pdf.text(M, y + 9, "Nessuna visita registrata nel periodo.", { size: 9, color: MUTED });
+      y += 18;
+    } else {
+      const totalCost = periodVisits.reduce((a, v) => a + (numOrNull(v.cost) || 0), 0);
+      periodVisits.forEach(v => {
+        const blocks = [["Visite / esami", v.exams], ["Esiti", v.results], ["Commenti", v.comments]].filter(b => b[1]);
+        const wrapped = blocks.map(b => [b[0], pdfWrap(b[1], CW - 92, 8.5, false)]);
+        const h = 30 + wrapped.reduce((a, b) => a + b[1].length * 11 + 3, 0);
+        ensure(h);
+        pdf.rect(M, y, 3, h - 8, { fill: GOLD });
+        pdf.text(M + 10, y + 10, formatDateIT(v.visitDate), { size: 10, bold: true, color: INK });
+        pdf.text(M + 80, y + 10, [v.doctor, v.clinic].filter(Boolean).join("  •  "), { size: 9, color: MUTED });
+        if (numOrNull(v.cost) !== null) pdf.text(M + CW, y + 10, eur(v.cost), { size: 10, bold: true, color: GOLD_TXT, align: "right" });
+        let by = y + 25;
+        wrapped.forEach(([label, lines]) => {
+          pdf.text(M + 10, by, label, { size: 8, bold: true, color: GOLD_TXT });
+          lines.forEach((ln, li) => pdf.text(M + 92, by + li * 11, ln, { size: 8.5, color: INK }));
+          by += lines.length * 11 + 3;
+        });
+        y += h;
+      });
+      ensure(16);
+      pdf.text(M + CW, y + 6, "Totale visite nel periodo: " + eur(totalCost), { size: 9, bold: true, color: INK, align: "right" });
+      y += 18;
+    }
+
+    // ---- piè di pagina ----
+    const total = pdf.pages.length;
+    for (let i = 0; i < total; i++) {
+      pdf.usePage(i);
+      pdf.line(M, H - 34, W - M, H - 34, { color: GRID, w: 0.5 });
+      pdf.text(M, H - 22, "Diario Inoue  •  registrato da Gio e Linda" + (useDemoData ? "  •  DATI FITTIZI DI PROVA" : ""), { size: 7.5, color: MUTED });
+      pdf.text(W - M, H - 22, "Pagina " + (i + 1) + " di " + total, { size: 7.5, color: MUTED, align: "right" });
+    }
+    return {
+      blob: pdf.build(),
+      filename: "Riepilogo_Inoue_" + start + "_" + end + (useDemoData ? "_DEMO" : "") + ".pdf"
+    };
+  }
+
+  function createReportPdf() {
+    try {
+      const out = buildReportPdf();
+      deliverFile(out.blob, out.filename, "PDF riepilogo creato");
+    } catch (e) {
+      showError(e);
+    }
+  }
+
+  /* =================== CONNESSIONE GOOGLE: ERRORI CHIARI E DIAGNOSTICA =================== */
+
+  let lastSyncError = "";
+  let lastSyncOk = null;
+
+  async function fetchScriptJson(query) {
+    const url = APPS_SCRIPT_URL + "?" + (query ? query + "&" : "") + "t=" + Date.now();
+    let res;
+    try {
+      res = await fetch(url, { cache: "no-store", redirect: "follow" });
+    } catch (e) {
+      throw new Error("Script non raggiungibile. Controlla la connessione e che il deployment abbia “Chi ha accesso: Chiunque”.");
+    }
+    if (!res.ok) throw new Error("Lo script ha risposto con errore HTTP " + res.status + ".");
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      const plain = text.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      if (/accedi|sign in|login|accounts\.google/i.test(plain)) {
+        throw new Error("Google chiede di accedere: nel deployment imposta “Esegui come: Me” e “Chi ha accesso: Chiunque”.");
+      }
+      if (/autorizz|authoriz/i.test(plain)) {
+        throw new Error("Lo script deve essere autorizzato: aprilo, esegui la funzione “autorizza” e accetta i permessi.");
+      }
+      throw new Error("Lo script ha risposto con una pagina invece che con i dati: " + plain.slice(0, 180));
+    }
+    if (!json || json.status !== "ok") {
+      throw new Error("Errore dentro lo script: " + ((json && (json.message || json.error)) || "risposta senza status ok"));
+    }
+    return json;
+  }
+
+  function renderConnStatus() {
+    const el = document.getElementById("connStatus");
+    if (!el) return;
+    if (!isConfigured()) {
+      el.innerHTML = '<span class="conn-err">URL Apps Script non impostato nel codice.</span>';
+    } else if (lastSyncError) {
+      el.innerHTML = '<span class="conn-err">Ultimo errore: ' + escapeHtml(lastSyncError) + '</span>';
+    } else if (lastSyncOk) {
+      el.innerHTML = '<span class="conn-ok">Ultima sincronizzazione riuscita alle ' +
+        String(lastSyncOk.getHours()).padStart(2, "0") + ":" + String(lastSyncOk.getMinutes()).padStart(2, "0") + '</span>';
+    } else {
+      el.textContent = "Sincronizzazione non ancora eseguita.";
+    }
+  }
+
+  async function testConnection() {
+    const btn = document.getElementById("connTestBtn");
+    const box = document.getElementById("connResults");
+    btn.disabled = true;
+    btn.textContent = "Verifica in corso...";
+    box.innerHTML = "";
+    const rows = [];
+
+    if (!isConfigured()) {
+      rows.push(["err", "Indirizzo", "URL Apps Script non impostato nel codice."]);
+    } else {
+      rows.push(navigator.onLine === false ? ["err", "Rete", "Il telefono risulta offline."] : ["ok", "Rete", "Online"]);
+      try {
+        const j = await fetchScriptJson("action=ping");
+        rows.push(j.version
+          ? ["ok", "Script", "Versione " + j.version + ", foglio del diario: “" + j.diario + "”"]
+          : ["warn", "Script", "Raggiungibile, ma è la versione precedente. Sostituiscilo con il nuovo codice per risolvere date e visite."]);
+      } catch (e) { rows.push(["err", "Script", e.message]); }
+      try {
+        const j = await fetchScriptJson("");
+        rows.push(j.data && typeof j.data === "object"
+          ? ["ok", "Diario", Object.keys(j.data).length + " giorni letti dal foglio"]
+          : ["err", "Diario", "La risposta non contiene i dati del diario."]);
+      } catch (e) { rows.push(["err", "Diario", e.message]); }
+      try {
+        const j = await fetchScriptJson("type=visits");
+        rows.push(Array.isArray(j.visits)
+          ? ["ok", "Visite", j.visits.length + " visite nel foglio “Visite”"]
+          : ["warn", "Visite", "Lo script attuale non gestisce il foglio Visite."]);
+      } catch (e) { rows.push(["err", "Visite", e.message]); }
+    }
+
+    const icon = { ok: "✓", warn: "⚠️", err: "✗" };
+    box.innerHTML = rows.map(r =>
+      '<div class="conn-row"><span class="conn-' + r[0] + '">' + icon[r[0]] + '</span><span><b>' + escapeHtml(r[1]) + ':</b> ' + escapeHtml(r[2]) + '</span></div>'
+    ).join("");
+    btn.disabled = false;
+    btn.textContent = "Prova connessione";
+    if (rows.every(r => r[0] !== "err")) loadFromCloud(false);
   }
 
   init();
