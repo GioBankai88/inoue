@@ -142,8 +142,8 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       background: #0d121c;
       border: 1px solid var(--border);
       padding: 4px;
@@ -154,10 +154,10 @@
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 9px 6px;
+      padding: 9px 2px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--muted);
       cursor: pointer;
     }
@@ -521,6 +521,49 @@
     .tag-bad { color: #fca5a5; background: var(--danger-bg); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
     .tag-warn { color: #fcd34d; background: var(--warn-bg); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
 
+    /* ---------- VISITE ---------- */
+    .btn-danger {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger.armed { background: var(--danger); color: #fff; }
+
+    .visit-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .visit-total { font-size: 1.15rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+    .visit-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .visit-item:last-child { margin-bottom: 0; }
+    .visit-item.editing { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+
+    .visit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .visit-date { font-weight: 800; color: #f8fafc; font-size: 0.92rem; }
+    .visit-cost { font-weight: 800; color: var(--primary); font-size: 0.92rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .visit-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .visit-block { margin-top: 8px; font-size: 0.82rem; line-height: 1.45; color: #cbd5e1; white-space: pre-wrap; }
+    .visit-block-label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--primary); margin-bottom: 1px; white-space: normal; }
+
     .hidden { display: none !important; }
 
     .toast {
@@ -561,10 +604,13 @@
 </header>
 
 <div class="container">
+  <div id="errorBanner" class="banner danger hidden" onclick="this.classList.add('hidden')"></div>
+
   <div class="tabs">
     <button type="button" class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">Oggi</button>
     <button type="button" class="tab-btn" id="tabChartsBtn" onclick="switchTab('charts')">Grafici</button>
     <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">Storico</button>
+    <button type="button" class="tab-btn" id="tabVisitsBtn" onclick="switchTab('visits')">Visite</button>
   </div>
 
   <div id="demoBanner" class="banner demo hidden">
@@ -840,10 +886,17 @@
         <button type="button" class="btn-secondary" style="flex:1" onclick="loadFromCloud(true)">🔄 Sincronizza</button>
         <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV()">📥 Excel (.csv)</button>
       </div>
-      <div class="btn-group" style="margin-top:8px;">
-        <button type="button" class="btn-secondary btn-gold-outline" style="flex:1" onclick="copyVetSummary()">
-          📋 Copia riepilogo 14 gg per Dott.ssa Toresi
+      <div style="margin-top:12px;">
+        <label style="margin-bottom:6px;">Riepilogo PDF per Dott.ssa Toresi</label>
+        <div class="btn-group" id="pdfRangeGroup" style="margin-bottom:8px;">
+          <button type="button" class="chip-btn selected" data-range="14" onclick="setPdfRange(14)">Ultimi 14 gg</button>
+          <button type="button" class="chip-btn" data-range="30" onclick="setPdfRange(30)">Ultimi 30 gg</button>
+          <button type="button" class="chip-btn" data-range="0" onclick="setPdfRange(0)">Dall'inizio</button>
+        </div>
+        <button type="button" class="btn-secondary btn-gold-outline" style="width:100%" onclick="createReportPdf()">
+          📄 Crea PDF riepilogo
         </button>
+        <div class="hint">Statistiche, grafici di peso e acqua, tabella giorno per giorno, note e visite del periodo. Dal telefono si apre il menu Condividi (Salva su File, WhatsApp, Mail…).</div>
       </div>
       <div class="btn-group" style="margin-top:8px;">
         <button type="button" class="btn-secondary" style="flex:1" id="demoToggleBtn" onclick="toggleDemoMode()">
@@ -875,6 +928,79 @@
           </thead>
           <tbody id="historyBody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: VISITE VETERINARIE -->
+  <div id="tabVisits" class="hidden">
+    <div class="card" id="visitFormCard">
+      <div class="section-title" id="visitFormTitle">🩺 Nuova visita</div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="visitDateInput">Data</label>
+          <input type="date" id="visitDateInput" style="width:100%;padding:10px 11px;border:1.5px solid #283248;border-radius:11px;font-size:0.95rem;font-family:inherit;background:#0b0f18;color:var(--text);color-scheme:dark;" />
+        </div>
+        <div class="field">
+          <label for="visitCostInput">Costo (€)</label>
+          <input type="number" id="visitCostInput" step="0.01" min="0" placeholder="es. 85" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="visitDoctorInput">Dott. / Dott.ssa</label>
+        <input type="text" id="visitDoctorInput" placeholder="es. Dott.ssa Toresi" autocomplete="off" />
+        <div class="btn-group" style="margin-top:6px;">
+          <button type="button" class="chip-btn small-preset" onclick="setVisitPreset('visitDoctorInput', 'Dott.ssa Toresi')">Dott.ssa Toresi</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="visitClinicInput">Nome clinica</label>
+        <input type="text" id="visitClinicInput" placeholder="es. AniCura Novara" autocomplete="off" />
+        <div class="btn-group" style="margin-top:6px;">
+          <button type="button" class="chip-btn small-preset" onclick="setVisitPreset('visitClinicInput', 'AniCura Novara')">AniCura Novara</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="visitExamsInput">Visite / esami fatti</label>
+        <textarea id="visitExamsInput" rows="2" placeholder="es. Visita di controllo, glicemia, fruttosamina, esame urine"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="visitResultsInput">Esiti</label>
+        <textarea id="visitResultsInput" rows="3" placeholder="es. Glicemia 180 mg/dl, chetoni negativi..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="visitCommentsInput">Commenti</label>
+        <textarea id="visitCommentsInput" rows="2" placeholder="Indicazioni della veterinaria, prossimo controllo..."></textarea>
+      </div>
+
+      <div class="btn-group" style="margin-top:4px;">
+        <button type="button" class="btn-primary" id="visitSaveBtn" onclick="saveVisit()">Salva visita</button>
+      </div>
+      <div class="btn-group hidden" id="visitEditActions" style="margin-top:8px;">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="resetVisitForm()">Annulla modifica</button>
+        <button type="button" class="btn-danger" style="flex:1" id="visitDeleteBtn" onclick="deleteVisit()">Elimina visita</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="visit-summary">
+        <div class="section-title" style="margin:0;">📁 Visite registrate (<span id="visitCount">0</span>)</div>
+        <div style="text-align:right;">
+          <div class="hint" style="margin:0;">Totale speso</div>
+          <div class="visit-total" id="visitTotal">€ 0,00</div>
+        </div>
+      </div>
+      <div class="banner warn hidden" id="visitSyncBanner" style="margin-bottom:10px;"></div>
+      <div class="hint hidden" id="visitSyncOk" style="margin:0 0 10px;">✓ Sincronizzate con il foglio "Visite" su Google</div>
+      <div id="visitList"></div>
+      <div class="btn-group" style="margin-top:12px;">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="exportVisitsCSV()">📥 Esporta visite (.csv)</button>
       </div>
     </div>
   </div>
@@ -1130,7 +1256,7 @@
   function init() {
     try {
       const cached = localStorage.getItem(LOCAL_KEY);
-      if (cached) entries = JSON.parse(cached);
+      if (cached) entries = sanitizeEntries(JSON.parse(cached));
       const q = localStorage.getItem(QUEUE_KEY);
       if (q) syncQueue = JSON.parse(q);
       const r = localStorage.getItem(RANGE_KEY);
@@ -1145,6 +1271,10 @@
     loadDateIntoForm(dateInput.value);
     updateHeaderPills();
     renderHistory();
+
+    loadVisitsLocal();
+    resetVisitForm();
+    renderVisits();
 
     document.getElementById("tabCharts").addEventListener("click", onChartTap);
 
@@ -1181,7 +1311,7 @@
 
   function switchTab(tab) {
     currentTab = tab;
-    const tabs = ["today", "charts", "history"];
+    const tabs = ["today", "charts", "history", "visits"];
     tabs.forEach(t => {
       const isActive = (t === tab);
       const name = t.charAt(0).toUpperCase() + t.slice(1);
@@ -1189,9 +1319,14 @@
       document.getElementById("tab" + name + "Btn").classList.toggle("active", isActive);
     });
     document.getElementById("saveBar").classList.toggle("hidden", tab !== "today");
-    if (tab !== "charts") closeDaySheet();
-    if (tab === "history") renderHistory();
-    if (tab === "charts") renderCharts();
+    try {
+      if (tab !== "charts") closeDaySheet();
+      if (tab === "history") renderHistory();
+      if (tab === "charts") renderCharts();
+      if (tab === "visits") renderVisits();
+    } catch (err) {
+      showError(err);
+    }
   }
 
   function toggleCheckbox(cbId, isDanger) {
@@ -1320,7 +1455,7 @@
       const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
       const json = await res.json();
       if (json && json.status === "ok" && json.data) {
-        entries = Object.assign({}, entries, json.data);
+        entries = Object.assign({}, entries, sanitizeEntries(json.data));
         localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
         if (!useDemoData) loadDateIntoForm(document.getElementById("entryDate").value);
         updateHeaderPills();
@@ -1328,6 +1463,7 @@
         renderCharts();
         setSyncStatus("ok", "Google Fogli OK");
         if (notify) showToast("Dati sincronizzati");
+        loadVisitsFromCloud();
       } else {
         setSyncStatus("error", "Errore lettura");
       }
@@ -1443,6 +1579,11 @@
         start = first;
         end = dateKeyOffset(first, chartRangeDays - 1);
       }
+    }
+    const ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!ok(start) || !ok(end) || start > end) {
+      start = START_DATE;
+      end = dateKeyOffset(START_DATE, MIN_VISIBLE_DAYS - 1);
     }
     return { start, end };
   }
@@ -1655,7 +1796,8 @@
     const { start, end } = getChartWindow();
     const today = todayStr();
     const days = [];
-    for (let d = start; d <= end; d = dateKeyOffset(d, 1)) days.push(d);
+    let guard = 0;
+    for (let d = start; d <= end && guard < 4000; d = dateKeyOffset(d, 1), guard++) days.push(d);
 
     chartState.days = days;
     chartState.todayIdx = days.indexOf(today);
@@ -1868,45 +2010,6 @@
     }).join("");
   }
 
-  function copyVetSummary() {
-    const active = getActiveEntries();
-    const keys = Object.keys(active).sort().slice(-14);
-    if (keys.length === 0) { showToast("Nessun dato da copiare"); return; }
-    let dosesGiven = 0;
-    const weights = [], waters = [], ketPos = [], sympt = [], missed = [];
-    let tanta = 0, sad = 0, lowApp = 0;
-    keys.forEach(k => {
-      const r = active[k];
-      if (r.senvelgo) dosesGiven++;
-      else if (getDayNumber(k) >= 1) missed.push(formatDateIT(k));
-      const w = numOrNull(r.weight); if (w !== null) weights.push({ d: k, w: w });
-      const wa = numOrNull(r.water); if (wa !== null) waters.push(wa);
-      if (r.ketones && r.ketones !== "Negativo") ketPos.push(formatDateIT(k) + " (" + r.ketones + ")");
-      if (r.vomit || r.lethargy) sympt.push(formatDateIT(k) + " (" + [r.vomit ? "vomito" : "", r.lethargy ? "letargia" : ""].filter(Boolean).join(", ") + ")");
-      if (r.pee === "Tanta") tanta++;
-      if (r.mood === "Abbattuto") sad++;
-      if (r.appetite === "Poco") lowApp++;
-    });
-    const avgW = weights.length ? fmtNum(weights.reduce((a, b) => a + b.w, 0) / weights.length, 2) : "n.d.";
-    const trendW = weights.length > 1
-      ? fmtNum(weights[0].w, 2) + " → " + fmtNum(weights[weights.length - 1].w, 2) + " kg"
-      : "n.d.";
-    const avgWat = waters.length ? Math.round(waters.reduce((a, b) => a + b, 0) / waters.length) : "n.d.";
-
-    const text = "Riepilogo Inoue (Senvelgo 0,3 ml/gg) - Ultimi " + keys.length + " giorni registrati\n"
-      + "Periodo: " + formatDateIT(keys[0]) + " - " + formatDateIT(keys[keys.length - 1]) + "\n"
-      + "Dosi somministrate: " + dosesGiven + "/" + keys.length + (missed.length ? " (non date: " + missed.join(", ") + ")" : "") + "\n"
-      + "Peso medio: " + avgW + " kg (andamento " + trendW + ")\n"
-      + "Acqua media: " + avgWat + " ml/giorno\n"
-      + "Pipì abbondante: " + tanta + " giorni\n"
-      + "Umore abbattuto: " + sad + " giorni • Appetito scarso: " + lowApp + " giorni\n"
-      + "Chetoni positivi: " + (ketPos.length ? ketPos.join(", ") : "Nessuno") + "\n"
-      + "Vomito/Letargia: " + (sympt.length ? sympt.join(", ") : "Nessuno");
-
-    navigator.clipboard.writeText(text).then(() => showToast("Riepilogo copiato negli appunti!"))
-      .catch(() => showToast("Errore copia: usa Esporta Excel"));
-  }
-
   function exportCSV() {
     const active = getActiveEntries();
     const keys = Object.keys(active).sort();
@@ -1931,15 +2034,277 @@
     });
     const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "diario_inoue_senvelgo_" + todayStr() + (useDemoData ? "_DEMO" : "") + ".csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("File Excel (.csv) scaricato");
+    deliverFile(blob, "diario_inoue_senvelgo_" + todayStr() + (useDemoData ? "_DEMO" : "") + ".csv", "File Excel (.csv) pronto");
+  }
+
+  /* =================== VISITE VETERINARIE =================== */
+  // Salvate sul telefono e, se lo script Google è aggiornato, nel foglio "Visite".
+  // Le visite non vengono mai inviate finché lo script non conferma di gestirle,
+  // così non possono finire per errore nel foglio del diario giornaliero.
+
+  const VISITS_KEY = "diario_inoue_visite_v6";
+  const VISITS_DEL_KEY = "diario_inoue_visite_eliminate_v6";
+  const VISITS_CLOUD_KEY = "diario_inoue_visite_cloud_ok_v6";
+
+  let visits = {};
+  let deletedVisitIds = [];
+  let visitsCloudReady = false;
+  let editingVisitId = null;
+  let deleteArmed = false;
+
+  function loadVisitsLocal() {
+    try {
+      const v = localStorage.getItem(VISITS_KEY);
+      if (v) visits = JSON.parse(v) || {};
+      const d = localStorage.getItem(VISITS_DEL_KEY);
+      if (d) deletedVisitIds = JSON.parse(d) || [];
+      visitsCloudReady = localStorage.getItem(VISITS_CLOUD_KEY) === "1";
+    } catch (e) {}
+  }
+
+  function saveVisitsLocal() {
+    try {
+      localStorage.setItem(VISITS_KEY, JSON.stringify(visits));
+      localStorage.setItem(VISITS_DEL_KEY, JSON.stringify(deletedVisitIds));
+    } catch (e) {}
+  }
+
+  function newVisitId() {
+    return "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function fmtEuro(v) {
+    const n = numOrNull(v);
+    if (n === null) return "";
+    return n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  }
+
+  function setVisitPreset(inputId, text) {
+    document.getElementById(inputId).value = text;
+  }
+
+  function setDeleteArmed(armed) {
+    deleteArmed = armed;
+    const btn = document.getElementById("visitDeleteBtn");
+    btn.classList.toggle("armed", armed);
+    btn.textContent = armed ? "Tocca di nuovo per eliminare" : "Elimina visita";
+  }
+
+  function resetVisitForm() {
+    editingVisitId = null;
+    document.getElementById("visitDateInput").value = todayStr();
+    ["visitCostInput", "visitDoctorInput", "visitClinicInput", "visitExamsInput", "visitResultsInput", "visitCommentsInput"]
+      .forEach(id => { document.getElementById(id).value = ""; });
+    document.getElementById("visitFormTitle").textContent = "🩺 Nuova visita";
+    document.getElementById("visitSaveBtn").textContent = "Salva visita";
+    document.getElementById("visitEditActions").classList.add("hidden");
+    setDeleteArmed(false);
+    renderVisits();
+  }
+
+  function editVisit(id) {
+    const v = visits[id];
+    if (!v) return;
+    editingVisitId = id;
+    document.getElementById("visitDateInput").value = v.visitDate || "";
+    document.getElementById("visitCostInput").value = v.cost !== "" && v.cost !== null && v.cost !== undefined ? v.cost : "";
+    document.getElementById("visitDoctorInput").value = v.doctor || "";
+    document.getElementById("visitClinicInput").value = v.clinic || "";
+    document.getElementById("visitExamsInput").value = v.exams || "";
+    document.getElementById("visitResultsInput").value = v.results || "";
+    document.getElementById("visitCommentsInput").value = v.comments || "";
+    document.getElementById("visitFormTitle").textContent = "✏️ Modifica visita del " + formatDateIT(v.visitDate);
+    document.getElementById("visitSaveBtn").textContent = "Salva modifiche";
+    document.getElementById("visitEditActions").classList.remove("hidden");
+    setDeleteArmed(false);
+    renderVisits();
+    document.getElementById("visitFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function saveVisit() {
+    const visitDate = document.getElementById("visitDateInput").value;
+    if (!visitDate) { showToast("Inserisci la data della visita"); return; }
+
+    const get = id => document.getElementById(id).value.trim();
+    const costRaw = get("visitCostInput");
+    const cost = costRaw === "" ? "" : numOrNull(costRaw);
+    const data = {
+      doctor: get("visitDoctorInput"),
+      clinic: get("visitClinicInput"),
+      exams: get("visitExamsInput"),
+      results: get("visitResultsInput"),
+      comments: get("visitCommentsInput")
+    };
+    if (!data.doctor && !data.clinic && !data.exams && !data.results && !data.comments && cost === "") {
+      showToast("Compila almeno un campo oltre alla data");
+      return;
+    }
+
+    const id = editingVisitId || newVisitId();
+    visits[id] = Object.assign({ id: id, visitDate: visitDate, cost: cost === null ? "" : cost }, data, { synced: false, updatedAt: Date.now() });
+    saveVisitsLocal();
+    const wasEditing = !!editingVisitId;
+    resetVisitForm();
+
+    const sent = await syncVisits();
+    if (sent) showToast(wasEditing ? "Visita aggiornata su Google ✓" : "Visita salvata su Google ✓");
+    else showToast("Visita salvata sul telefono");
+  }
+
+  async function deleteVisit() {
+    if (!editingVisitId) return;
+    if (!deleteArmed) { setDeleteArmed(true); return; }
+    const id = editingVisitId;
+    const wasSynced = visits[id] && visits[id].synced;
+    delete visits[id];
+    if (wasSynced || visitsCloudReady) deletedVisitIds.push(id);
+    saveVisitsLocal();
+    resetVisitForm();
+    await syncVisits();
+    showToast("Visita eliminata");
+  }
+
+  async function postToScript(obj) {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(obj)
+    });
+  }
+
+  // Invia eliminazioni e visite non ancora sincronizzate. Ritorna true se è tutto su Google.
+  async function syncVisits() {
+    if (!isConfigured() || !visitsCloudReady) { renderVisits(); return false; }
+    let allOk = true;
+    for (const id of deletedVisitIds.slice()) {
+      try {
+        await postToScript({ type: "visitDelete", id: id });
+        deletedVisitIds = deletedVisitIds.filter(x => x !== id);
+      } catch (e) { allOk = false; }
+    }
+    for (const v of Object.values(visits)) {
+      if (v.synced) continue;
+      try {
+        await postToScript({
+          type: "visit", id: v.id, visitDate: v.visitDate, doctor: v.doctor || "", clinic: v.clinic || "",
+          exams: v.exams || "", results: v.results || "", cost: v.cost, comments: v.comments || ""
+        });
+        v.synced = true;
+      } catch (e) { allOk = false; }
+    }
+    saveVisitsLocal();
+    renderVisits();
+    return allOk;
+  }
+
+  async function loadVisitsFromCloud() {
+    if (!isConfigured()) { renderVisits(); return; }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?type=visits&t=" + Date.now());
+      const json = await res.json();
+      if (json && json.status === "ok" && Array.isArray(json.visits)) {
+        visitsCloudReady = true;
+        try { localStorage.setItem(VISITS_CLOUD_KEY, "1"); } catch (e) {}
+        const cloudIds = new Set();
+        json.visits.forEach(cv => {
+          const id = String(cv.id || "");
+          if (!id) return;
+          cloudIds.add(id);
+          if (deletedVisitIds.includes(id)) return;
+          const local = visits[id];
+          if (local && !local.synced) return; // la modifica locale non ancora inviata vince
+          visits[id] = {
+            id: id,
+            visitDate: normalizeDateKey(cv.visitDate) || "",
+            doctor: cv.doctor || "",
+            clinic: cv.clinic || "",
+            exams: cv.exams || "",
+            results: cv.results || "",
+            cost: cv.cost === "" || cv.cost === null || cv.cost === undefined ? "" : Number(cv.cost),
+            comments: cv.comments || "",
+            synced: true
+          };
+        });
+        // Visite già sincronizzate ma sparite dal foglio = eliminate altrove
+        Object.keys(visits).forEach(id => {
+          if (visits[id].synced && !cloudIds.has(id)) delete visits[id];
+        });
+        saveVisitsLocal();
+        await syncVisits();
+      } else if (json && json.status === "ok") {
+        // Risposta del vecchio script, senza visite: il foglio "Visite" non è ancora attivo
+        visitsCloudReady = false;
+        try { localStorage.removeItem(VISITS_CLOUD_KEY); } catch (e) {}
+        renderVisits();
+      }
+    } catch (e) {
+      renderVisits();
+    }
+  }
+
+  function renderVisits() {
+    const list = Object.values(visits).sort((a, b) =>
+      (b.visitDate || "").localeCompare(a.visitDate || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    document.getElementById("visitCount").textContent = list.length;
+    const total = list.reduce((acc, v) => acc + (numOrNull(v.cost) || 0), 0);
+    document.getElementById("visitTotal").textContent = fmtEuro(total) || "€ 0,00";
+
+    const pending = list.filter(v => !v.synced).length + deletedVisitIds.length;
+    const banner = document.getElementById("visitSyncBanner");
+    const okLine = document.getElementById("visitSyncOk");
+    banner.classList.add("hidden");
+    okLine.classList.add("hidden");
+    if (!isConfigured()) {
+      banner.innerHTML = "📱 <span>URL Apps Script non impostato: le visite restano solo su questo telefono.</span>";
+      banner.classList.remove("hidden");
+    } else if (!visitsCloudReady) {
+      banner.innerHTML = "📄 <span>Foglio \"Visite\" non ancora attivo su Google: aggiorna lo script Apps Script. Intanto le visite restano sul telefono e verranno inviate dopo.</span>";
+      banner.classList.remove("hidden");
+    } else if (pending > 0) {
+      banner.innerHTML = "⏳ <span>" + pending + (pending === 1 ? " modifica" : " modifiche") + " in attesa di invio a Google (verranno inviate appena online).</span>";
+      banner.classList.remove("hidden");
+    } else if (list.length) {
+      okLine.classList.remove("hidden");
+    }
+
+    const box = document.getElementById("visitList");
+    if (!list.length) {
+      box.innerHTML = '<div class="hint" style="text-align:center;padding:10px 0;">Nessuna visita registrata. Compila il modulo qui sopra.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(v => {
+      const meta = [v.doctor, v.clinic].filter(Boolean).map(escapeHtml).join(" • ");
+      const block = (label, text) => text
+        ? '<div class="visit-block"><span class="visit-block-label">' + label + '</span>' + escapeHtml(text) + '</div>'
+        : "";
+      return '<div class="visit-item' + (v.id === editingVisitId ? " editing" : "") + '" onclick="editVisit(\'' + escapeHtml(v.id) + '\')">'
+        + '<div class="visit-head"><span class="visit-date">' + formatDateIT(v.visitDate) + '</span>'
+        + '<span class="visit-cost">' + escapeHtml(fmtEuro(v.cost)) + '</span></div>'
+        + (meta ? '<div class="visit-meta">' + meta + '</div>' : "")
+        + block("Visite / esami", v.exams)
+        + block("Esiti", v.results)
+        + block("Commenti", v.comments)
+        + (!v.synced && isConfigured() ? '<div class="hint" style="margin-top:6px;color:#fcd34d;">Solo sul telefono, non ancora su Google</div>' : "")
+        + '</div>';
+    }).join("");
+  }
+
+  function exportVisitsCSV() {
+    const list = Object.values(visits).sort((a, b) => (a.visitDate || "").localeCompare(b.visitDate || ""));
+    if (!list.length) { showToast("Nessuna visita da esportare"); return; }
+    const headers = ["Data", "Dott./Dott.ssa", "Clinica", "Visite/Esami fatti", "Esiti", "Costo (€)", "Commenti"];
+    const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const rows = list.map(v => [
+      formatDateIT(v.visitDate), v.doctor || "", v.clinic || "", v.exams || "", v.results || "",
+      numOrNull(v.cost) !== null ? String(numOrNull(v.cost)).replace(".", ",") : "",
+      v.comments || ""
+    ].map(esc).join(";"));
+    const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    deliverFile(blob, "visite_inoue_" + todayStr() + ".csv", "Visite esportate (.csv)");
   }
 
   init();
