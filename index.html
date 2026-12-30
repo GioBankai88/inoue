@@ -890,9 +890,7 @@
       ].map(esc).join(";");
     });
 
-    const csv = "﻿" + headers.map(esc).join(";") + "
-" + rows.join("
-");
+const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
