@@ -6,22 +6,25 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Diario Inoue" />
-  <title>Diario Inoue - Senvelgo</title>
+  <title>Diario Inoue - Senvelgo v5 (Dark Knight)</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --primary: #1d4ed8;
-      --primary-light: #eff6ff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --warn: #d97706;
-      --warn-bg: #fef3c7;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
+      --bg: #07090e;
+      --card: #121722;
+      --card-2: #171d2b;
+      --primary: #f5b700;
+      --primary-dim: rgba(245, 183, 0, 0.14);
+      --primary-text: #0b0e14;
+      --accent-blue: #38bdf8;
+      --text: #e6ebf5;
+      --muted: #8b95a7;
+      --border: #232b3e;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
       --radius: 16px;
     }
 
@@ -30,41 +33,58 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #131a29 0%, var(--bg) 52%);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 92px;
+      min-height: 100vh;
     }
 
     header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: white;
-      padding: 18px 16px 20px;
+      background: linear-gradient(180deg, #0c1018 0%, #111622 100%);
+      border-bottom: 1px solid #262f45;
+      color: var(--text);
+      padding: 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .accent-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+      display: inline-block;
     }
 
     .sync-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 9px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.2);
+      background: #1a2130;
+      border: 1px solid var(--border);
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -74,83 +94,91 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #4ade80;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+    .sync-dot.offline { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+    .sync-dot.error { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+
+    .subtitle { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+    .status-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
     }
 
-    .sync-dot.offline { background: #fbbf24; }
-    .sync-dot.error { background: #f87171; }
-
-    .subtitle {
-      font-size: 0.85rem;
-      opacity: 0.92;
-      margin: 0;
+    .mini-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: #1a2233;
+      border: 1px solid #28334b;
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 999px;
     }
 
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 14px;
+    .mini-pill.gold {
+      background: var(--primary-dim);
+      border-color: rgba(245, 183, 0, 0.4);
+      color: var(--primary);
     }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: #e5e7eb;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: #0d121c;
+      border: 1px solid var(--border);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 13px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 10px;
+      padding: 9px 6px;
       border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: #4b5563;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--muted);
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: white;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 2px 10px rgba(245, 183, 0, 0.3);
     }
 
     .card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      padding: 15px;
+      margin-bottom: 13px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
       border: 1px solid var(--border);
     }
 
-    .date-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .date-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
     .date-nav button {
-      background: var(--primary-light);
+      background: var(--card-2);
       color: var(--primary);
-      border: none;
+      border: 1px solid #2c3750;
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .date-center {
-      text-align: center;
-      flex: 1;
-    }
+    .date-center { text-align: center; flex: 1; }
 
     .date-center input[type="date"] {
       border: none;
@@ -160,231 +188,242 @@
       background: transparent;
       text-align: center;
       font-family: inherit;
+      color-scheme: dark;
     }
 
     .day-pill {
       display: inline-block;
       margin-top: 3px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
       color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-dim);
+      border: 1px solid rgba(245, 183, 0, 0.35);
       padding: 2px 9px;
       border-radius: 999px;
     }
 
     .banner {
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .banner.info { background: var(--primary-light); color: #1e40af; border: 1px solid #bfdbfe; }
-    .banner.danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
-    .banner.warn { background: var(--warn-bg); color: #92400e; border: 1px solid #fde68a; }
+    .banner.info { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .banner.danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .banner.warn { background: var(--warn-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
 
     .section-title {
       font-size: 0.92rem;
       font-weight: 700;
-      margin: 0 0 12px;
+      margin: 0 0 11px;
+      color: #f1f5f9;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .badge-2d {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #f3e8ff;
-      color: #6b21a8;
-      font-weight: 600;
+      background: var(--primary-dim);
+      color: var(--primary);
+      border: 1px solid rgba(245, 183, 0, 0.35);
+      font-weight: 700;
     }
 
-    .field { margin-bottom: 14px; }
+    .field { margin-bottom: 13px; }
     .field:last-child { margin-bottom: 0; }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.81rem;
       font-weight: 600;
-      color: #374151;
-      margin-bottom: 6px;
+      color: #b5bfd1;
+      margin-bottom: 5px;
     }
 
-    input[type="number"], input[type="text"], textarea, select {
+    input[type="number"], input[type="text"], input[type="time"], textarea, select {
       width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
+      padding: 10px 11px;
+      border: 1.5px solid #283248;
       border-radius: 11px;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-family: inherit;
-      background: #fafafa;
+      background: #0b0f18;
       color: var(--text);
+      color-scheme: dark;
     }
 
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
-      background: #fff;
+      background: #0f1522;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .toggle-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f9fafb;
-      border: 1.5px solid var(--border);
+      background: #0b0f18;
+      border: 1.5px solid #283248;
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 12px;
       cursor: pointer;
     }
 
-    .toggle-card.checked {
-      background: var(--success-bg);
-      border-color: #86efac;
-    }
+    .toggle-card.checked { background: var(--success-bg); border-color: rgba(34, 197, 94, 0.55); }
+    .toggle-card.danger-checked { background: var(--danger-bg); border-color: rgba(239, 68, 68, 0.55); }
 
-    .toggle-card input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
-      accent-color: var(--success);
-    }
+    .toggle-card input[type="checkbox"] { width: 21px; height: 21px; accent-color: var(--success); }
+    .toggle-card.danger-checked input[type="checkbox"] { accent-color: var(--danger); }
 
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .btn-group { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .chip-btn {
       flex: 1;
-      min-width: 78px;
-      padding: 10px 8px;
-      border: 1.5px solid var(--border);
+      min-width: 72px;
+      padding: 9px 7px;
+      border: 1.5px solid #283248;
       border-radius: 10px;
-      background: #fff;
-      font-size: 0.86rem;
+      background: #0b0f18;
+      font-size: 0.82rem;
       font-weight: 600;
-      color: #374151;
+      color: #cbd5e1;
       cursor: pointer;
       text-align: center;
     }
 
+    .chip-btn.small-preset {
+      flex: 0 1 auto;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      background: #1a2234;
+      border-color: #2e3a54;
+    }
+
     .chip-btn.selected {
       background: var(--primary);
-      color: white;
+      color: var(--primary-text);
       border-color: var(--primary);
+      font-weight: 800;
+    }
+    .chip-btn.danger-sel { background: var(--danger); color: white; border-color: var(--danger); }
+    .chip-btn.warn-sel { background: var(--warn); color: #0b0e14; border-color: var(--warn); }
+
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    .range-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0b0f18;
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
     }
 
-    .chip-btn.danger-sel {
-      background: var(--danger);
-      color: white;
-      border-color: var(--danger);
-    }
-
-    .chip-btn.warn-sel {
-      background: var(--warn);
-      color: white;
-      border-color: var(--warn);
-    }
-
-    .chip-btn.ok-sel {
-      background: var(--success);
-      color: white;
-      border-color: var(--success);
-    }
-
-    .hint {
-      font-size: 0.78rem;
+    .range-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-top: 4px;
+      cursor: pointer;
     }
+
+    .range-btn.active { background: var(--primary); color: var(--primary-text); }
+
+    .chart-box {
+      position: relative;
+      height: 195px;
+      width: 100%;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
     .save-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
+      background: rgba(11, 15, 24, 0.94);
+      backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
       z-index: 30;
     }
 
-    .save-bar-inner {
-      max-width: 600px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-    }
+    .save-bar-inner { max-width: 600px; margin: 0 auto; display: flex; gap: 10px; }
 
     .btn-primary {
       flex: 1;
       background: var(--primary);
-      color: white;
+      color: var(--primary-text);
       border: none;
       border-radius: 12px;
       padding: 13px 16px;
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.01em;
       cursor: pointer;
+      box-shadow: 0 3px 14px rgba(245, 183, 0, 0.25);
     }
-
     .btn-primary:disabled { opacity: 0.6; }
 
     .btn-secondary {
-      background: #f3f4f6;
-      color: #1f2937;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      background: #1a2234;
+      color: var(--text);
+      border: 1px solid #2e3a54;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .history-table-wrap {
-      overflow-x: auto;
-      margin-top: 10px;
+    .btn-gold-outline {
+      background: var(--primary-dim);
+      color: var(--primary);
+      border: 1px solid rgba(245, 183, 0, 0.45);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-      min-width: 680px;
-    }
+    .history-table-wrap { overflow-x: auto; margin-top: 10px; }
 
-    th, td {
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 780px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { background: #0d121c; color: var(--primary); font-weight: 700; }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
 
-    th {
-      background: #f9fafb;
-      color: #4b5563;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-    }
-
-    .tag-ok { color: #166534; background: #dcfce7; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
-    .tag-warn { color: #92400e; background: #fef3c7; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
-    .tag-bad { color: #991b1b; background: #fee2e2; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+    .tag-ok { color: #86efac; background: var(--success-bg); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .tag-bad { color: #fca5a5; background: var(--danger-bg); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
 
     .hidden { display: none !important; }
 
@@ -393,14 +432,15 @@
       top: 76px;
       left: 50%;
       transform: translateX(-50%);
-      background: #111827;
-      color: white;
+      background: var(--primary);
+      color: var(--primary-text);
       padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 800;
       z-index: 50;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -408,22 +448,29 @@
 
 <header>
   <div class="header-top">
-    <h1>🐾 Diario Inoue</h1>
+    <h1><span class="accent-dot"></span> Diario Inoue</h1>
     <div class="sync-badge" id="syncBadge">
       <span class="sync-dot offline" id="syncDot"></span>
-      <span id="syncText">Connessione...</span>
+      <span id="syncText">Locale</span>
     </div>
   </div>
-  <p class="subtitle">Terapia Senvelgo (4,5 kg / 0,3 ml) • Inizio: 31/12/2026</p>
+  <p class="subtitle">Senvelgo (0,3 ml/giorno) • Inizio: 31/12/2026 • Dark Knight Edition</p>
+  <div class="status-strip">
+    <span class="mini-pill" id="bottlePill">Flacone 12 ml: -- gg</span>
+    <span class="mini-pill" id="dietPill">Cambio dieta: --</span>
+    
+    <span class="mini-pill hidden" id="queuePill">In coda: 0</span>
+  </div>
 </header>
 
 <div class="container">
   <div class="tabs">
-    <button class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">Oggi / Inserisci</button>
-    <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">Storico &amp; Excel</button>
+    <button type="button" class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">Oggi</button>
+    <button type="button" class="tab-btn" id="tabChartsBtn" onclick="switchTab('charts')">Grafici</button>
+    <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">Storico</button>
   </div>
 
-  <!-- TAB INSERIMENTO -->
+  <!-- TAB 1: OGGI -->
   <div id="tabToday">
     <div class="card">
       <div class="date-nav">
@@ -440,30 +487,52 @@
       🔔 <span>Oggi è giorno di controllo <strong>peso e chetoni</strong> (ogni 2 giorni).</span>
     </div>
 
+    <div id="dietBanner" class="banner info hidden">
+      🍽️ <span>Superati i 7 giorni di Senvelgo: possibile passaggio graduale alla dieta diabetica (previo ok veterinaria).</span>
+    </div>
+
     <div id="ketoneAlert" class="banner danger hidden">
-      ⚠️ <span><strong>Attenzione chetoni positivi!</strong> Monitora appetito/vomito e contatta subito AniCura (0321 46001).</span>
+      ⚠️ <span><strong>Attenzione: chetoni positivi!</strong> Contatta subito AniCura Novara (0321 46001).</span>
+    </div>
+
+    <div id="symptomAlert" class="banner danger hidden">
+      🚨 <span><strong>Allerta clinica (vomito / letargia)!</strong> Monitora Inoue e senti la Dott.ssa Toresi.</span>
     </div>
 
     <div id="waterAlert" class="banner warn hidden">
-      💧 <span>Consumo d'acqua superiore alla soglia normale (&gt; 235 ml/giorno per 4,7 kg).</span>
+      💧 <span id="waterAlertText">Consumo d'acqua superiore alla soglia normale.</span>
     </div>
 
     <!-- SENVELGO -->
     <div class="card">
       <div class="section-title">💊 Terapia Senvelgo (giornaliera)</div>
       <div class="field">
-        <div class="toggle-card" id="senvelgoCard" onclick="toggleSenvelgo()">
+        <div class="toggle-card" id="senvelgoCard" onclick="toggleCheckbox('senvelgoCheck', false)">
           <div>
-            <div style="font-weight:700; font-size:0.95rem;">Dose somministrata</div>
+            <div style="font-weight:700; font-size:0.93rem;">Dose somministrata</div>
             <div class="hint" style="margin:0;">1 volta al giorno con siringa dosatrice</div>
           </div>
-          <input type="checkbox" id="senvelgoCheck" onclick="event.stopPropagation(); updateSenvelgoStyle();" />
+          <input type="checkbox" id="senvelgoCheck" onclick="event.stopPropagation(); updateToggleStyles();" />
         </div>
       </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="doseInput">Dose (ml)</label>
+          <input type="number" id="doseInput" step="0.05" value="0.3" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="doseTimeInput">Orario</label>
+          <input type="time" id="doseTimeInput" />
+        </div>
+      </div>
+
       <div class="field">
-        <label for="doseInput">Dose (ml)</label>
-        <input type="number" id="doseInput" step="0.05" value="0.3" inputmode="decimal" />
-        <div class="hint">Prescritta per 4,5 kg = 0,3 ml</div>
+        <label>Somministrato da</label>
+        <div class="btn-group" id="givenByGroup">
+          <button type="button" class="chip-btn" data-val="Gio" onclick="setChoice('givenBy', 'Gio')">Gio</button>
+          <button type="button" class="chip-btn" data-val="Linda" onclick="setChoice('givenBy', 'Linda')">Linda</button>
+        </div>
       </div>
     </div>
 
@@ -476,7 +545,7 @@
       <div class="row-2">
         <div class="field">
           <label for="weightInput">Peso (kg)</label>
-          <input type="number" id="weightInput" step="0.05" placeholder="es. 4.70" inputmode="decimal" />
+          <input type="number" id="weightInput" step="0.05" placeholder="es. 4.70" inputmode="decimal" oninput="checkAlerts()" />
         </div>
         <div class="field">
           <label for="ketonesSelect">Chetoni urine</label>
@@ -488,6 +557,21 @@
             <option value="++">++ (Moderato)</option>
             <option value="+++">+++ (Alto)</option>
           </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SINTOMI RAPIDI -->
+    <div class="card">
+      <div class="section-title">🩺 Sintomi di allerta</div>
+      <div class="row-2">
+        <div class="toggle-card" id="vomitCard" onclick="toggleCheckbox('vomitCheck', true)">
+          <span style="font-weight:700; font-size:0.86rem;">Vomito</span>
+          <input type="checkbox" id="vomitCheck" onclick="event.stopPropagation(); updateToggleStyles(); checkAlerts();" />
+        </div>
+        <div class="toggle-card" id="lethargyCard" onclick="toggleCheckbox('lethargyCheck', true)">
+          <span style="font-weight:700; font-size:0.86rem;">Letargia</span>
+          <input type="checkbox" id="lethargyCheck" onclick="event.stopPropagation(); updateToggleStyles(); checkAlerts();" />
         </div>
       </div>
     </div>
@@ -525,31 +609,94 @@
       <div class="field">
         <label for="waterInput">Acqua bevuta (ml)</label>
         <input type="number" id="waterInput" step="5" placeholder="es. 180" inputmode="numeric" oninput="checkAlerts()" />
-        <div class="hint">Soglia normale: &lt; 235 ml/giorno (&lt; 50 ml/kg)</div>
+        <div class="hint" id="waterThresholdHint">Soglia dinamica: &lt; 235 ml/giorno (50 ml/kg su 4,70 kg)</div>
+      </div>
+
+      <div class="field">
+        <label>Appetito</label>
+        <div class="btn-group" id="appetiteGroup">
+          <button type="button" class="chip-btn" data-val="Poco" onclick="setChoice('appetite', 'Poco')">Poco</button>
+          <button type="button" class="chip-btn" data-val="Normale" onclick="setChoice('appetite', 'Normale')">Normale</button>
+          <button type="button" class="chip-btn" data-val="Tanto" onclick="setChoice('appetite', 'Tanto')">Tanto</button>
+        </div>
       </div>
 
       <div class="field">
         <label for="foodInput">Cibo (cosa ha mangiato e quanto)</label>
+        <div class="btn-group" style="margin-bottom:6px;">
+          <button type="button" class="chip-btn small-preset" onclick="addFoodPreset('Almo Nature 70g')">+ Almo 70g</button>
+          <button type="button" class="chip-btn small-preset" onclick="addFoodPreset('Purina croccantini 30g')">+ Purina 30g</button>
+          <button type="button" class="chip-btn small-preset" onclick="addFoodPreset('Dieta diabetica')">+ Diabetica</button>
+        </div>
         <textarea id="foodInput" rows="2" placeholder="es. Almo Nature 70g + croccantini Purina 30g"></textarea>
       </div>
 
       <div class="field">
-        <label for="notesInput">Note (vomito, appetito, ecc.)</label>
+        <label for="notesInput">Note aggiuntive</label>
         <textarea id="notesInput" rows="2" placeholder="Eventuali note..."></textarea>
       </div>
     </div>
   </div>
 
-  <!-- TAB STORICO -->
+  <!-- TAB 2: GRAFICI (SVG nativi zero dipendenze esterne) -->
+  <div id="tabCharts" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>📈 Periodo visualizzazione</span>
+        
+      </div>
+      <div class="range-switch">
+        <button type="button" class="range-btn active" id="range30Btn" onclick="setChartRange(30)">1 mese (30 gg)</button>
+        <button type="button" class="range-btn" id="range90Btn" onclick="setChartRange(90)">3 mesi (90 gg)</button>
+      </div>
+      <div class="hint" id="chartSummaryHint">Andamento ultimi 30 giorni</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💧 Acqua bevuta (ml/giorno)</div>
+      <div class="chart-box" id="waterChartBox"></div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> Acqua (ml)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f5b700;"></span> <span id="waterThresholdLegend">Soglia dinamica</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⚖️ Peso (kg)</div>
+      <div class="chart-box" id="weightChartBox"></div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-swatch" style="background:#f5b700;"></span> Peso (kg)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🚽 Pipì (Poca / Normale / Tanta)</div>
+      <div class="chart-box" id="peeChartBox"></div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> Poca</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span> Normale</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f5b700;"></span> Tanta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: STORICO & AZIONI -->
   <div id="tabHistory" class="hidden">
     <div class="card">
-      <div class="section-title">📊 Azioni &amp; Esportazione</div>
+      <div class="section-title">📊 Azioni &amp; Veterinaria</div>
       <div class="btn-group">
         <button type="button" class="btn-secondary" style="flex:1" onclick="loadFromCloud(true)">🔄 Sincronizza</button>
-        <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV()">📥 Esporta Excel (.csv)</button>
+        <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV()">📥 Excel (.csv)</button>
       </div>
-      <div class="hint" style="margin-top:8px;">
-        I dati vengono salvati in tempo reale sul foglio Google condiviso e anche in copia locale sul telefono.
+      <div class="btn-group" style="margin-top:8px;">
+        <button type="button" class="btn-secondary btn-gold-outline" style="flex:1" onclick="copyVetSummary()">
+          📋 Copia riepilogo 14 gg per Dott.ssa Toresi
+        </button>
+      </div>
+      <div class="btn-group" style="margin-top:8px;">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="toggleDemoMode()">
+          🧪 Attiva / Disattiva dati fittizi (Demo)
+        </button>
       </div>
     </div>
 
@@ -562,13 +709,13 @@
               <th>Data</th>
               <th>G.</th>
               <th>Senvelgo</th>
+              <th>Da / Ora</th>
               <th>Peso</th>
               <th>Chetoni</th>
-              <th>Umore</th>
-              <th>Attività</th>
               <th>Acqua</th>
               <th>Pipì</th>
-              <th>Cibo</th>
+              <th>Appetito</th>
+              <th>Allerte</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -587,18 +734,29 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  // ⬇️ INCOLLA QUI L'URL DEL TUO APPS SCRIPT (che finisce per /exec)
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyBLoN0Gp3ZxcF_m67s_hGD5iIcwybehDZoIN8xpUL7lG0eOgIuZIRdBM2xoCEvSM/exec";
 
   const START_DATE = "2026-12-31";
-  const LOCAL_KEY = "diario_inoue_senvelgo_v1";
+  const LOCAL_KEY = "diario_inoue_senvelgo_v5";
+  const QUEUE_KEY = "diario_inoue_sync_queue_v5";
 
   let entries = {};
+  let demoEntries = {};
+  let useDemoData = false;
+  let syncQueue = [];
+  let chartRangeDays = 30;
+
   let currentState = {
     mood: "Normale",
     activity: "Normale",
-    pee: "Normale"
+    pee: "Normale",
+    givenBy: "Linda",
+    appetite: "Normale"
   };
+
+  function getActiveEntries() {
+    return useDemoData ? demoEntries : entries;
+  }
 
   function isConfigured() {
     return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("http") && !APPS_SCRIPT_URL.includes("XXXXXXX");
@@ -608,7 +766,7 @@
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.classList.remove("hidden");
-    setTimeout(() => t.classList.add("hidden"), 2400);
+    setTimeout(() => t.classList.add("hidden"), 2500);
   }
 
   function setSyncStatus(mode, text) {
@@ -618,18 +776,33 @@
     label.textContent = text;
   }
 
+  function updateQueuePill() {
+    const pill = document.getElementById("queuePill");
+    if (syncQueue.length > 0) {
+      pill.textContent = "In coda: " + syncQueue.length;
+      pill.classList.remove("hidden");
+    } else {
+      pill.classList.add("hidden");
+    }
+  }
+
   function getDayNumber(dateStr) {
     const d1 = new Date(START_DATE + "T00:00:00");
     const d2 = new Date(dateStr + "T00:00:00");
-    const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-    return diff + 1;
+    return Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
   }
 
   function formatDateIT(dateStr) {
     if (!dateStr) return "";
     const parts = dateStr.split("-");
     if (parts.length !== 3) return dateStr;
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
+  }
+
+  function formatShortDateIT(dateStr) {
+    const parts = dateStr.split("-");
+    if (parts.length !== 3) return dateStr;
+    return parts[2] + "/" + parts[1];
   }
 
   function todayStr() {
@@ -637,14 +810,114 @@
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+    return y + "-" + m + "-" + d;
+  }
+
+  function dateKeyOffset(baseDateStr, offsetDays) {
+    const d = new Date(baseDateStr + "T12:00:00");
+    d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function buildDemoEntries() {
+    const out = {};
+    const endKey = todayStr();
+    for (let i = 89; i >= 0; i--) {
+      const k = dateKeyOffset(endKey, -i);
+      const progress = (89 - i) / 89;
+      const waterBase = 290 - progress * 95;
+      const waterWave = Math.sin(i * 0.7) * 18 + ((i % 5) - 2) * 5;
+      const water = Math.max(145, Math.round((waterBase + waterWave) / 5) * 5);
+
+      const isWeightDay = (i % 2 === 0);
+      const weight = isWeightDay
+        ? Number((4.52 + progress * 0.24 + Math.cos(i * 0.4) * 0.04).toFixed(2))
+        : "";
+
+      const pee = water > 245 ? "Tanta" : (water < 175 ? "Poca" : "Normale");
+      const ketones = isWeightDay ? (i === 72 ? "Tracce" : "Negativo") : "";
+
+      out[k] = {
+        date: k,
+        dayNum: getDayNumber(k),
+        senvelgo: true,
+        dose: "0.3",
+        doseTime: "08:30",
+        givenBy: i % 2 === 0 ? "Gio" : "Linda",
+        weight: weight,
+        ketones: ketones,
+        vomit: (i === 54),
+        lethargy: false,
+        mood: "Normale",
+        activity: "Normale",
+        pee: pee,
+        water: water,
+        appetite: (i === 54) ? "Poco" : ((i % 9 === 0) ? "Tanto" : "Normale"),
+        food: i < 20 ? "Dieta diabetica 60g + Almo 40g" : "Almo Nature 70g + Purina 30g",
+        notes: (i === 54) ? "Episodio lieve di vomito mattutino" : ""
+      };
+    }
+    return out;
+  }
+
+  function getLatestWeight() {
+    const currentInput = parseFloat(document.getElementById("weightInput").value);
+    if (!isNaN(currentInput) && currentInput > 0) return currentInput;
+    const active = getActiveEntries();
+    const keys = Object.keys(active).sort().reverse();
+    for (const k of keys) {
+      const w = parseFloat(active[k].weight);
+      if (!isNaN(w) && w > 0) return w;
+    }
+    return 4.7;
+  }
+
+  function updateHeaderPills() {
+    const active = getActiveEntries();
+    const todayDay = Math.max(1, getDayNumber(todayStr()));
+    const totalMlUsed = Object.values(active).reduce((acc, r) => {
+      if (!r.senvelgo) return acc;
+      const d = parseFloat(r.dose);
+      return acc + (isNaN(d) ? 0.3 : d);
+    }, 0);
+    const remainingInBottle = Math.max(0, 12 - (totalMlUsed % 12));
+    const daysLeft = Math.floor(remainingInBottle / 0.3);
+    document.getElementById("bottlePill").textContent = "Flacone 12 ml: ~" + daysLeft + " gg";
+
+    const dietPill = document.getElementById("dietPill");
+    dietPill.textContent = todayDay < 8 ? "Cambio dieta: tra " + (8 - todayDay) + " gg" : "Dieta diabetica: OK (G." + todayDay + ")";
+
+    // demoPill rimosso
+    const demoBtn = document.getElementById("demoToggleBtn");
+    // demoToggleBtn rimosso
+    updateQueuePill();
+  }
+
+  function toggleDemoMode() {
+    useDemoData = !useDemoData;
+    if (useDemoData && Object.keys(demoEntries).length === 0) demoEntries = buildDemoEntries();
+    updateHeaderPills();
+    loadDateIntoForm(document.getElementById("entryDate").value);
+    renderHistory();
+    renderCharts();
+    showToast(useDemoData ? "Dati fittizi (90 gg) attivati" : "Tornato ai tuoi dati reali");
   }
 
   function init() {
     try {
       const cached = localStorage.getItem(LOCAL_KEY);
       if (cached) entries = JSON.parse(cached);
+      const q = localStorage.getItem(QUEUE_KEY);
+      if (q) syncQueue = JSON.parse(q);
     } catch (e) {}
+
+    if (Object.keys(entries).length === 0) {
+      useDemoData = true;
+      demoEntries = buildDemoEntries();
+    }
 
     const dateInput = document.getElementById("entryDate");
     const t = todayStr();
@@ -652,55 +925,61 @@
     dateInput.addEventListener("change", () => loadDateIntoForm(dateInput.value));
 
     loadDateIntoForm(dateInput.value);
+    updateHeaderPills();
     renderHistory();
+    renderCharts();
+
+    window.addEventListener("online", () => {
+      flushQueue();
+      loadFromCloud(false);
+    });
 
     if (isConfigured()) {
-      loadFromCloud(false);
+      flushQueue().then(() => loadFromCloud(false));
     } else {
-      setSyncStatus("offline", "URL non impostato");
+      setSyncStatus("offline", "Locale");
     }
   }
 
   function shiftDate(delta) {
     const input = document.getElementById("entryDate");
-    const d = new Date(input.value + "T12:00:00");
-    d.setDate(d.getDate() + delta);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    input.value = `${y}-${m}-${day}`;
+    input.value = dateKeyOffset(input.value, delta);
     loadDateIntoForm(input.value);
   }
 
   function switchTab(tab) {
-    const isToday = tab === "today";
-    document.getElementById("tabToday").classList.toggle("hidden", !isToday);
-    document.getElementById("saveBar").classList.toggle("hidden", !isToday);
-    document.getElementById("tabHistory").classList.toggle("hidden", isToday);
-    document.getElementById("tabTodayBtn").classList.toggle("active", isToday);
-    document.getElementById("tabHistoryBtn").classList.toggle("active", !isToday);
-    if (!isToday) renderHistory();
+    const tabs = ["today", "charts", "history"];
+    tabs.forEach(t => {
+      const isActive = (t === tab);
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", !isActive);
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1) + "Btn").classList.toggle("active", isActive);
+    });
+    document.getElementById("saveBar").classList.toggle("hidden", tab !== "today");
+    if (tab === "history") renderHistory();
+    if (tab === "charts") renderCharts();
   }
 
-  function toggleSenvelgo() {
-    const cb = document.getElementById("senvelgoCheck");
+  function toggleCheckbox(cbId, isDanger) {
+    const cb = document.getElementById(cbId);
     cb.checked = !cb.checked;
-    updateSenvelgoStyle();
+    updateToggleStyles();
+    if (isDanger) checkAlerts();
   }
 
-  function updateSenvelgoStyle() {
-    const cb = document.getElementById("senvelgoCheck");
-    document.getElementById("senvelgoCard").classList.toggle("checked", cb.checked);
+  function updateToggleStyles() {
+    document.getElementById("senvelgoCard").classList.toggle("checked", document.getElementById("senvelgoCheck").checked);
+    document.getElementById("vomitCard").classList.toggle("danger-checked", document.getElementById("vomitCheck").checked);
+    document.getElementById("lethargyCard").classList.toggle("danger-checked", document.getElementById("lethargyCheck").checked);
   }
 
   function setChoice(field, val) {
     currentState[field] = val;
-    const groupId = field + "Group";
-    const buttons = document.getElementById(groupId).querySelectorAll(".chip-btn");
+    const buttons = document.getElementById(field + "Group").querySelectorAll(".chip-btn");
     buttons.forEach(btn => {
-      btn.classList.remove("selected", "danger-sel", "warn-sel", "ok-sel");
+      btn.classList.remove("selected", "danger-sel", "warn-sel");
       if (btn.dataset.val === val) {
         if (field === "mood" && val === "Abbattuto") btn.classList.add("danger-sel");
+        else if (field === "appetite" && val === "Poco") btn.classList.add("warn-sel");
         else if (field === "activity" && val !== "Normale") btn.classList.add("warn-sel");
         else if (field === "pee" && val === "Tanta") btn.classList.add("warn-sel");
         else btn.classList.add("selected");
@@ -708,54 +987,88 @@
     });
   }
 
+  function addFoodPreset(text) {
+    const el = document.getElementById("foodInput");
+    el.value = el.value.trim() ? el.value.trim() + " + " + text : text;
+  }
+
   function checkAlerts() {
     const k = document.getElementById("ketonesSelect").value;
-    const isKetonePos = k && k !== "Negativo";
-    document.getElementById("ketoneAlert").classList.toggle("hidden", !isKetonePos);
+    document.getElementById("ketoneAlert").classList.toggle("hidden", !(k && k !== "Negativo"));
+
+    const hasSymptom = document.getElementById("vomitCheck").checked || document.getElementById("lethargyCheck").checked;
+    document.getElementById("symptomAlert").classList.toggle("hidden", !hasSymptom);
+
+    const refWeight = getLatestWeight();
+    const threshold = Math.round(refWeight * 50);
+    document.getElementById("waterThresholdHint").textContent =
+      "Soglia dinamica: < " + threshold + " ml/giorno (50 ml/kg su " + refWeight.toFixed(2).replace(".", ",") + " kg)";
 
     const w = parseFloat(document.getElementById("waterInput").value);
-    document.getElementById("waterAlert").classList.toggle("hidden", !(w > 235));
+    const over = !isNaN(w) && w > threshold;
+    document.getElementById("waterAlert").classList.toggle("hidden", !over);
+    if (over) {
+      document.getElementById("waterAlertText").textContent =
+        "Acqua bevuta (" + w + " ml) superiore alla soglia di " + threshold + " ml (su " + refWeight.toFixed(2).replace(".", ",") + " kg).";
+    }
   }
 
   function loadDateIntoForm(dateStr) {
     const dayNum = getDayNumber(dateStr);
-    const pill = document.getElementById("dayBadge");
-    pill.textContent = dayNum >= 1 ? `Giorno ${dayNum}` : `Pre-terapia (${dayNum})`;
+    document.getElementById("dayBadge").textContent = dayNum >= 1 ? "Giorno " + dayNum : "Pre-terapia (" + dayNum + ")";
+    document.getElementById("reminderBanner").classList.toggle("hidden", !(dayNum >= 1 && dayNum % 2 === 1));
+    document.getElementById("dietBanner").classList.toggle("hidden", !(dayNum >= 8 && dayNum <= 10));
 
-    const isCheckDay = dayNum >= 1 && (dayNum % 2 === 1);
-    document.getElementById("reminderBanner").classList.toggle("hidden", !isCheckDay);
-
-    const rec = entries[dateStr] || {
-      senvelgo: false,
-      dose: "0.3",
-      weight: "",
-      ketones: "",
-      mood: "Normale",
-      activity: "Normale",
-      water: "",
-      pee: "Normale",
-      food: "",
-      notes: ""
+    const active = getActiveEntries();
+    const rec = active[dateStr] || {
+      senvelgo: false, dose: "0.3", doseTime: "", givenBy: "Linda",
+      weight: "", ketones: "", vomit: false, lethargy: false,
+      mood: "Normale", activity: "Normale", pee: "Normale",
+      water: "", appetite: "Normale", food: "", notes: ""
     };
 
     document.getElementById("senvelgoCheck").checked = !!rec.senvelgo;
-    updateSenvelgoStyle();
+    document.getElementById("vomitCheck").checked = !!rec.vomit;
+    document.getElementById("lethargyCheck").checked = !!rec.lethargy;
+    updateToggleStyles();
+
     document.getElementById("doseInput").value = rec.dose !== "" ? rec.dose : "0.3";
+    document.getElementById("doseTimeInput").value = rec.doseTime || "";
+    setChoice("givenBy", rec.givenBy === "Io" ? "Gio" : (rec.givenBy === "Moglie" ? "Linda" : (rec.givenBy || "Linda")));
     document.getElementById("weightInput").value = rec.weight !== "" && rec.weight !== undefined ? rec.weight : "";
     document.getElementById("ketonesSelect").value = rec.ketones || "";
     setChoice("mood", rec.mood || "Normale");
     setChoice("activity", rec.activity || "Normale");
     setChoice("pee", rec.pee || "Normale");
+    setChoice("appetite", (rec.appetite === "Tutto" || rec.appetite === "Metà" || rec.appetite === "Nulla") ? "Normale" : (rec.appetite || "Normale"));
     document.getElementById("waterInput").value = rec.water !== "" && rec.water !== undefined ? rec.water : "";
     document.getElementById("foodInput").value = rec.food || "";
     document.getElementById("notesInput").value = rec.notes || "";
     checkAlerts();
   }
 
+  async function flushQueue() {
+    if (!isConfigured() || syncQueue.length === 0) return;
+    const remaining = [];
+    for (const item of syncQueue) {
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(item)
+        });
+      } catch (e) { remaining.push(item); }
+    }
+    syncQueue = remaining;
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(syncQueue));
+    updateQueuePill();
+  }
+
   async function loadFromCloud(notify) {
     if (!isConfigured()) {
-      setSyncStatus("offline", "URL non impostato");
-      if (notify) showToast("Imposta prima l'URL Apps Script nel codice");
+      setSyncStatus("offline", "Locale");
+      if (notify) showToast("Imposta prima l'URL Apps Script");
       return;
     }
     setSyncStatus("offline", "Sincronizzo...");
@@ -763,18 +1076,21 @@
       const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
       const json = await res.json();
       if (json && json.status === "ok" && json.data) {
-        entries = { ...entries, ...json.data };
+        entries = Object.assign({}, entries, json.data);
         localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        if (Object.keys(entries).length > 0) useDemoData = false;
         loadDateIntoForm(document.getElementById("entryDate").value);
+        updateHeaderPills();
         renderHistory();
+        renderCharts();
         setSyncStatus("ok", "Google Fogli OK");
-        if (notify) showToast("Dati aggiornati da Google Fogli");
+        if (notify) showToast("Dati sincronizzati");
       } else {
         setSyncStatus("error", "Errore lettura");
       }
     } catch (e) {
       setSyncStatus("error", "Offline / Errore");
-      if (notify) showToast("Impossibile raggiungere Google Fogli");
+      if (notify) showToast("Offline: uso copia locale");
     }
   }
 
@@ -789,22 +1105,30 @@
       dayNum: dayNum >= 1 ? dayNum : "",
       senvelgo: document.getElementById("senvelgoCheck").checked,
       dose: document.getElementById("doseInput").value || "0.3",
+      doseTime: document.getElementById("doseTimeInput").value || "",
+      givenBy: currentState.givenBy,
       weight: weightVal === "" ? "" : parseFloat(weightVal),
       ketones: document.getElementById("ketonesSelect").value,
+      vomit: document.getElementById("vomitCheck").checked,
+      lethargy: document.getElementById("lethargyCheck").checked,
       mood: currentState.mood,
       activity: currentState.activity,
-      water: waterVal === "" ? "" : parseFloat(waterVal),
       pee: currentState.pee,
+      water: waterVal === "" ? "" : parseFloat(waterVal),
+      appetite: currentState.appetite,
       food: document.getElementById("foodInput").value.trim(),
       notes: document.getElementById("notesInput").value.trim()
     };
 
     entries[dateStr] = payload;
+    useDemoData = false;
     localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+    updateHeaderPills();
     renderHistory();
+    renderCharts();
 
     if (!isConfigured()) {
-      showToast("Salvato in locale (sostituisci XXXXXXX/exec)");
+      showToast("Salvato in locale ✓");
       return;
     }
 
@@ -823,79 +1147,261 @@
       setSyncStatus("ok", "Google Fogli OK");
       showToast("Salvato su Google Fogli ✓");
     } catch (e) {
-      setSyncStatus("error", "Salvato solo locale");
-      showToast("Errore rete: salvato sul telefono");
+      syncQueue = syncQueue.filter(item => item.date !== payload.date);
+      syncQueue.push(payload);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(syncQueue));
+      updateQueuePill();
+      setSyncStatus("error", "In coda offline");
+      showToast("Offline: salvato in coda sul telefono");
     } finally {
       btn.disabled = false;
       btn.textContent = "Salva giornata";
     }
   }
 
+  function setChartRange(days) {
+    chartRangeDays = days;
+    document.getElementById("range30Btn").classList.toggle("active", days === 30);
+    document.getElementById("range90Btn").classList.toggle("active", days === 90);
+    document.getElementById("chartSummaryHint").textContent =
+      (days === 30 ? "Andamento ultimi 30 giorni" : "Andamento ultimi 90 giorni (3 mesi)");
+    renderCharts();
+  }
+
+  function buildLineSVG(labels, values, opts) {
+    const W = 540, H = 190;
+    const padL = 42, padR = 12, padT = 14, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const valid = values.filter(v => v !== null && !isNaN(v));
+    if (opts.threshold !== undefined) valid.push(opts.threshold);
+    if (valid.length === 0) {
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '"><text x="' + (W/2) + '" y="' + (H/2) + '" text-anchor="middle" fill="#8b95a7" font-size="13">Nessun dato nel periodo</text></svg>';
+    }
+
+    let minV = opts.minZero ? 0 : Math.min.apply(null, valid);
+    let maxV = Math.max.apply(null, valid);
+    if (minV === maxV) { minV -= 1; maxV += 1; }
+    else if (!opts.minZero) { const pad = (maxV - minV) * 0.15; minV -= pad; maxV += pad; }
+    else { maxV *= 1.1; }
+
+    const xAt = (i) => padL + (labels.length <= 1 ? plotW / 2 : (i / (labels.length - 1)) * plotW);
+    const yAt = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">';
+    // Griglia orizzontale
+    for (let g = 0; g <= 4; g++) {
+      const val = minV + (g / 4) * (maxV - minV);
+      const y = yAt(val).toFixed(1);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#232b3e" stroke-width="1" />';
+      svg += '<text x="' + (padL - 6) + '" y="' + (Number(y) + 4) + '" text-anchor="end" fill="#8b95a7" font-size="10">' + (opts.decimals ? val.toFixed(opts.decimals) : Math.round(val)) + '</text>';
+    }
+
+    // Linea soglia tratteggiata (solo acqua)
+    if (opts.threshold !== undefined) {
+      const yt = yAt(opts.threshold).toFixed(1);
+      svg += '<line x1="' + padL + '" y1="' + yt + '" x2="' + (W - padR) + '" y2="' + yt + '" stroke="#f5b700" stroke-width="1.8" stroke-dasharray="5,4" />';
+    }
+
+    // Punti e linea
+    const pts = [];
+    for (let i = 0; i < values.length; i++) {
+      if (values[i] !== null && !isNaN(values[i])) {
+        pts.push({ x: xAt(i), y: yAt(values[i]) });
+      }
+    }
+    if (pts.length > 1) {
+      const linePath = pts.map((p, idx) => (idx === 0 ? "M" : "L") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+      const areaPath = linePath + " L" + pts[pts.length - 1].x.toFixed(1) + "," + (padT + plotH) + " L" + pts[0].x.toFixed(1) + "," + (padT + plotH) + " Z";
+      svg += '<path d="' + areaPath + '" fill="' + opts.fill + '" />';
+      svg += '<path d="' + linePath + '" fill="none" stroke="' + opts.color + '" stroke-width="2.2" stroke-linejoin="round" />';
+    }
+    const r = labels.length <= 31 ? 2.6 : 1.5;
+    pts.forEach(p => {
+      svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r + '" fill="' + opts.color + '" />';
+    });
+
+    // Etichette asse X
+    const step = Math.max(1, Math.floor((labels.length - 1) / 5));
+    for (let i = 0; i < labels.length; i += step) {
+      svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8b95a7" font-size="10">' + labels[i] + '</text>';
+    }
+    svg += '<text x="' + xAt(labels.length - 1).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="end" fill="#8b95a7" font-size="10">' + labels[labels.length - 1] + '</text>';
+    svg += '</svg>';
+    return svg;
+  }
+
+  function buildPeeSVG(labels, values) {
+    const W = 540, H = 190;
+    const padL = 56, padR = 12, padT = 14, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">';
+    const yLabels = [{v:1, t:"Poca"}, {v:2, t:"Normale"}, {v:3, t:"Tanta"}];
+    yLabels.forEach(yl => {
+      const y = (padT + plotH - (yl.v / 3) * plotH).toFixed(1);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#232b3e" stroke-width="1" />';
+      svg += '<text x="' + (padL - 6) + '" y="' + (Number(y) + 4) + '" text-anchor="end" fill="#8b95a7" font-size="10">' + yl.t + '</text>';
+    });
+    const bw = Math.max(2, (plotW / labels.length) * 0.72);
+    for (let i = 0; i < values.length; i++) {
+      const v = values[i];
+      if (!v) continue;
+      const x = padL + (i / labels.length) * plotW;
+      const h = (v / 3) * plotH;
+      const y = padT + plotH - h;
+      const col = v === 3 ? "#f5b700" : (v === 1 ? "#38bdf8" : "#22c55e");
+      svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '" />';
+    }
+    const step = Math.max(1, Math.floor((labels.length - 1) / 5));
+    for (let i = 0; i < labels.length; i += step) {
+      const x = padL + (i / labels.length) * plotW + bw / 2;
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#8b95a7" font-size="10">' + labels[i] + '</text>';
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function peeToNumber(pee) {
+    if (pee === "Poca") return 1;
+    if (pee === "Normale") return 2;
+    if (pee === "Tanta") return 3;
+    return null;
+  }
+
+  function renderCharts() {
+    const active = getActiveEntries();
+    const endKey = todayStr();
+    const labels = [];
+    const waterData = [];
+    const weightData = [];
+    const peeData = [];
+    const refWeight = getLatestWeight();
+    const threshold = Math.round(refWeight * 50);
+
+    for (let i = chartRangeDays - 1; i >= 0; i--) {
+      const key = dateKeyOffset(endKey, -i);
+      labels.push(formatShortDateIT(key));
+      const r = active[key];
+      waterData.push(r && r.water !== "" && r.water !== undefined ? Number(r.water) : null);
+      weightData.push(r && r.weight !== "" && r.weight !== undefined ? Number(r.weight) : null);
+      peeData.push(r ? peeToNumber(r.pee) : null);
+    }
+
+    document.getElementById("waterThresholdLegend").textContent = "Soglia (" + threshold + " ml)";
+    document.getElementById("waterChartBox").innerHTML = buildLineSVG(labels, waterData, {
+      color: "#38bdf8",
+      fill: "rgba(56,189,248,0.14)",
+      minZero: true,
+      threshold: threshold,
+      decimals: 0
+    });
+    document.getElementById("weightChartBox").innerHTML = buildLineSVG(labels, weightData, {
+      color: "#f5b700",
+      fill: "rgba(245,183,0,0.14)",
+      minZero: false,
+      decimals: 2
+    });
+    document.getElementById("peeChartBox").innerHTML = buildPeeSVG(labels, peeData);
+  }
+
+  function openEntryFromHistory(dateKey) {
+    document.getElementById("entryDate").value = dateKey;
+    loadDateIntoForm(dateKey);
+    switchTab("today");
+  }
+
   function renderHistory() {
     const tbody = document.getElementById("historyBody");
-    const keys = Object.keys(entries).sort().reverse();
+    const active = getActiveEntries();
+    const keys = Object.keys(active).sort().reverse();
     document.getElementById("countRecords").textContent = keys.length;
 
     if (keys.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b7280;padding:18px;">Nessuna registrazione ancora.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#8b95a7;padding:18px;">Nessuna registrazione ancora.</td></tr>';
       return;
     }
 
     tbody.innerHTML = keys.map(k => {
-      const r = entries[k];
+      const r = active[k];
       const dayNum = getDayNumber(k);
       const ket = r.ketones || "-";
       const ketCls = ket === "Negativo" ? "tag-ok" : (ket !== "-" ? "tag-bad" : "");
-      return `<tr onclick="document.getElementById('entryDate').value='${k}';loadDateIntoForm('${k}');switchTab('today');" style="cursor:pointer;">
-        <td><strong>${formatDateIT(k)}</strong></td>
-        <td>${dayNum >= 1 ? dayNum : "-"}</td>
-        <td>${r.senvelgo ? '<span class="tag-ok">Sì (' + (r.dose || '0.3') + ')</span>' : 'No'}</td>
-        <td>${r.weight !== "" && r.weight !== undefined ? r.weight + ' kg' : '-'}</td>
-        <td>${ketCls ? '<span class="' + ketCls + '">' + ket + '</span>' : ket}</td>
-        <td>${r.mood || '-'}</td>
-        <td>${r.activity || '-'}</td>
-        <td>${r.water !== "" && r.water !== undefined ? r.water + ' ml' : '-'}</td>
-        <td>${r.pee || '-'}</td>
-        <td>${r.food || '-'}</td>
-      </tr>`;
+      const alerts = [];
+      if (r.vomit) alerts.push("Vomito");
+      if (r.lethargy) alerts.push("Letargia");
+      return '<tr onclick="openEntryFromHistory(\'' + k + '\')" style="cursor:pointer;">'
+        + '<td><strong>' + formatDateIT(k) + '</strong></td>'
+        + '<td>' + (dayNum >= 1 ? dayNum : "-") + '</td>'
+        + '<td>' + (r.senvelgo ? '<span class="tag-ok">Sì (' + (r.dose || '0.3') + ')</span>' : 'No') + '</td>'
+        + '<td>' + (r.givenBy || '-') + (r.doseTime ? ' ' + r.doseTime : '') + '</td>'
+        + '<td>' + (r.weight !== "" && r.weight !== undefined ? r.weight + ' kg' : '-') + '</td>'
+        + '<td>' + (ketCls ? '<span class="' + ketCls + '">' + ket + '</span>' : ket) + '</td>'
+        + '<td>' + (r.water !== "" && r.water !== undefined ? r.water + ' ml' : '-') + '</td>'
+        + '<td>' + (r.pee || '-') + '</td>'
+        + '<td>' + (r.appetite || '-') + '</td>'
+        + '<td>' + (alerts.length ? '<span class="tag-bad">' + alerts.join(", ") + '</span>' : '-') + '</td>'
+        + '</tr>';
     }).join("");
   }
 
+  function copyVetSummary() {
+    const active = getActiveEntries();
+    const keys = Object.keys(active).sort().slice(-14);
+    if (keys.length === 0) { showToast("Nessun dato da copiare"); return; }
+    let dosesGiven = 0;
+    const weights = [], waters = [], ketPos = [], sympt = [];
+    keys.forEach(k => {
+      const r = active[k];
+      if (r.senvelgo) dosesGiven++;
+      if (r.weight !== "" && r.weight !== undefined) weights.push(Number(r.weight));
+      if (r.water !== "" && r.water !== undefined) waters.push(Number(r.water));
+      if (r.ketones && r.ketones !== "Negativo") ketPos.push(formatDateIT(k) + " (" + r.ketones + ")");
+      if (r.vomit || r.lethargy) sympt.push(formatDateIT(k) + " (" + [r.vomit ? "vomito" : "", r.lethargy ? "letargia" : ""].filter(Boolean).join(", ") + ")");
+    });
+    const avgW = weights.length ? (weights.reduce((a,b) => a+b, 0) / weights.length).toFixed(2) : "n.d.";
+    const avgWat = waters.length ? Math.round(waters.reduce((a,b) => a+b, 0) / waters.length) : "n.d.";
+
+    const text = "Riepilogo Inoue (Senvelgo 0,3 ml/gg) - Ultimi " + keys.length + " giorni registrati\n"
+      + "Periodo: " + formatDateIT(keys[0]) + " - " + formatDateIT(keys[keys.length - 1]) + "\n"
+      + "Dosi somministrate: " + dosesGiven + "/" + keys.length + "\n"
+      + "Peso medio: " + avgW + " kg\n"
+      + "Acqua media: " + avgWat + " ml/giorno\n"
+      + "Chetoni positivi: " + (ketPos.length ? ketPos.join(", ") : "Nessuno") + "\n"
+      + "Vomito/Letargia: " + (sympt.length ? sympt.join(", ") : "Nessuno");
+
+    navigator.clipboard.writeText(text).then(() => showToast("Riepilogo copiato negli appunti!"))
+      .catch(() => showToast("Errore copia: usa Esporta Excel"));
+  }
+
   function exportCSV() {
-    const keys = Object.keys(entries).sort();
-    if (keys.length === 0) {
-      showToast("Nessun dato da esportare");
-      return;
-    }
+    const active = getActiveEntries();
+    const keys = Object.keys(active).sort();
+    if (keys.length === 0) { showToast("Nessun dato da esportare"); return; }
     const headers = [
-      "Data", "Giorno Terapia", "Senvelgo", "Dose (ml)", "Peso (kg)",
-      "Chetoni", "Umore", "Attività", "Acqua (ml)", "Pipì", "Cibo / Quantità", "Note"
+      "Data", "Giorno Terapia", "Senvelgo", "Dose (ml)", "Orario", "Da", "Peso (kg)",
+      "Chetoni", "Vomito", "Letargia", "Umore", "Attività", "Pipì", "Acqua (ml)",
+      "Appetito", "Cibo / Quantità", "Note"
     ];
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
     const rows = keys.map(k => {
-      const r = entries[k];
+      const r = active[k];
       return [
-        formatDateIT(k),
-        getDayNumber(k),
-        r.senvelgo ? "Sì" : "No",
-        String(r.dose || "0.3").replace(".", ","),
+        formatDateIT(k), getDayNumber(k), r.senvelgo ? "Sì" : "No",
+        String(r.dose || "0.3").replace(".", ","), r.doseTime || "", r.givenBy || "",
         r.weight !== "" && r.weight !== undefined ? String(r.weight).replace(".", ",") : "",
-        r.ketones || "",
-        r.mood || "",
-        r.activity || "",
+        r.ketones || "", r.vomit ? "Sì" : "No", r.lethargy ? "Sì" : "No",
+        r.mood || "", r.activity || "", r.pee || "",
         r.water !== "" && r.water !== undefined ? r.water : "",
-        r.pee || "",
-        r.food || "",
-        r.notes || ""
+        r.appetite || "", r.food || "", r.notes || ""
       ].map(esc).join(";");
     });
-
-const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
+    const csv = "\uFEFF" + headers.map(esc).join(";") + "\r\n" + rows.join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `diario_inoue_senvelgo_${todayStr()}.csv`;
+    a.download = "diario_inoue_senvelgo_" + todayStr() + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
