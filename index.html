@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Diario Inoue" />
+  <title>Diario Inoue - Senvelgo</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 18px 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sync-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .sync-dot.offline { background: #fbbf24; }
+    .sync-dot.error { background: #f87171; }
+
+    .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #4b5563;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .date-nav button {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .date-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .date-center input[type="date"] {
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .day-pill {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .banner {
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner.info { background: var(--primary-light); color: #1e40af; border: 1px solid #bfdbfe; }
+    .banner.danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .banner.warn { background: var(--warn-bg); color: #92400e; border: 1px solid #fde68a; }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-2d {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-weight: 600;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      background: #fafafa;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-card.checked {
+      background: var(--success-bg);
+      border-color: #86efac;
+    }
+
+    .toggle-card input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip-btn.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .chip-btn.danger-sel {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .chip-btn.warn-sel {
+      background: var(--warn);
+      color: white;
+      border-color: var(--warn);
+    }
+
+    .chip-btn.ok-sel {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .save-bar-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled { opacity: 0.6; }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 680px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f9fafb;
+      color: #4b5563;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    .tag-ok { color: #166534; background: #dcfce7; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+    .tag-warn { color: #92400e; background: #fef3c7; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+    .tag-bad { color: #991b1b; background: #fee2e2; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: white;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>🐾 Diario Inoue</h1>
+    <div class="sync-badge" id="syncBadge">
+      <span class="sync-dot offline" id="syncDot"></span>
+      <span id="syncText">Connessione...</span>
+    </div>
+  </div>
+  <p class="subtitle">Terapia Senvelgo (4,5 kg / 0,3 ml) • Inizio: 31/12/2026</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabTodayBtn" onclick="switchTab('today')">Oggi / Inserisci</button>
+    <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">Storico &amp; Excel</button>
+  </div>
+
+  <!-- TAB INSERIMENTO -->
+  <div id="tabToday">
+    <div class="card">
+      <div class="date-nav">
+        <button type="button" onclick="shiftDate(-1)">‹</button>
+        <div class="date-center">
+          <input type="date" id="entryDate" />
+          <div><span class="day-pill" id="dayBadge">Giorno 1</span></div>
+        </div>
+        <button type="button" onclick="shiftDate(1)">›</button>
+      </div>
+    </div>
+
+    <div id="reminderBanner" class="banner info hidden">
+      🔔 <span>Oggi è giorno di controllo <strong>peso e chetoni</strong> (ogni 2 giorni).</span>
+    </div>
+
+    <div id="ketoneAlert" class="banner danger hidden">
+      ⚠️ <span><strong>Attenzione chetoni positivi!</strong> Monitora appetito/vomito e contatta subito AniCura (0321 46001).</span>
+    </div>
+
+    <div id="waterAlert" class="banner warn hidden">
+      💧 <span>Consumo d'acqua superiore alla soglia normale (&gt; 235 ml/giorno per 4,7 kg).</span>
+    </div>
+
+    <!-- SENVELGO -->
+    <div class="card">
+      <div class="section-title">💊 Terapia Senvelgo (giornaliera)</div>
+      <div class="field">
+        <div class="toggle-card" id="senvelgoCard" onclick="toggleSenvelgo()">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">Dose somministrata</div>
+            <div class="hint" style="margin:0;">1 volta al giorno con siringa dosatrice</div>
+          </div>
+          <input type="checkbox" id="senvelgoCheck" onclick="event.stopPropagation(); updateSenvelgoStyle();" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="doseInput">Dose (ml)</label>
+        <input type="number" id="doseInput" step="0.05" value="0.3" inputmode="decimal" />
+        <div class="hint">Prescritta per 4,5 kg = 0,3 ml</div>
+      </div>
+    </div>
+
+    <!-- PESO & CHETONI -->
+    <div class="card">
+      <div class="section-title">
+        <span>⚖️ Peso e Chetoni</span>
+        <span class="badge-2d">Ogni 2 giorni</span>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="weightInput">Peso (kg)</label>
+          <input type="number" id="weightInput" step="0.05" placeholder="es. 4.70" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="ketonesSelect">Chetoni urine</label>
+          <select id="ketonesSelect" onchange="checkAlerts()">
+            <option value="">-- Non fatto --</option>
+            <option value="Negativo">Negativo</option>
+            <option value="Tracce">Tracce (±)</option>
+            <option value="+">+ (Lieve)</option>
+            <option value="++">++ (Moderato)</option>
+            <option value="+++">+++ (Alto)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECK GIORNALIERO -->
+    <div class="card">
+      <div class="section-title">📋 Check giornaliero</div>
+
+      <div class="field">
+        <label>Umore</label>
+        <div class="btn-group" id="moodGroup">
+          <button type="button" class="chip-btn" data-val="Normale" onclick="setChoice('mood', 'Normale')">😊 Normale</button>
+          <button type="button" class="chip-btn" data-val="Abbattuto" onclick="setChoice('mood', 'Abbattuto')">😔 Abbattuto</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Attività</label>
+        <div class="btn-group" id="activityGroup">
+          <button type="button" class="chip-btn" data-val="Normale" onclick="setChoice('activity', 'Normale')">Normale</button>
+          <button type="button" class="chip-btn" data-val="Iperattivo" onclick="setChoice('activity', 'Iperattivo')">Iperattivo</button>
+          <button type="button" class="chip-btn" data-val="Poco attivo" onclick="setChoice('activity', 'Poco attivo')">Poco attivo</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pipì</label>
+        <div class="btn-group" id="peeGroup">
+          <button type="button" class="chip-btn" data-val="Poca" onclick="setChoice('pee', 'Poca')">Poca</button>
+          <button type="button" class="chip-btn" data-val="Normale" onclick="setChoice('pee', 'Normale')">Normale</button>
+          <button type="button" class="chip-btn" data-val="Tanta" onclick="setChoice('pee', 'Tanta')">Tanta</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="waterInput">Acqua bevuta (ml)</label>
+        <input type="number" id="waterInput" step="5" placeholder="es. 180" inputmode="numeric" oninput="checkAlerts()" />
+        <div class="hint">Soglia normale: &lt; 235 ml/giorno (&lt; 50 ml/kg)</div>
+      </div>
+
+      <div class="field">
+        <label for="foodInput">Cibo (cosa ha mangiato e quanto)</label>
+        <textarea id="foodInput" rows="2" placeholder="es. Almo Nature 70g + croccantini Purina 30g"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="notesInput">Note (vomito, appetito, ecc.)</label>
+        <textarea id="notesInput" rows="2" placeholder="Eventuali note..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB STORICO -->
+  <div id="tabHistory" class="hidden">
+    <div class="card">
+      <div class="section-title">📊 Azioni &amp; Esportazione</div>
+      <div class="btn-group">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="loadFromCloud(true)">🔄 Sincronizza</button>
+        <button type="button" class="btn-secondary" style="flex:1" onclick="exportCSV()">📥 Esporta Excel (.csv)</button>
+      </div>
+      <div class="hint" style="margin-top:8px;">
+        I dati vengono salvati in tempo reale sul foglio Google condiviso e anche in copia locale sul telefono.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📅 Storico registrazioni (<span id="countRecords">0</span>)</div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>G.</th>
+              <th>Senvelgo</th>
+              <th>Peso</th>
+              <th>Chetoni</th>
+              <th>Umore</th>
+              <th>Attività</th>
+              <th>Acqua</th>
+              <th>Pipì</th>
+              <th>Cibo</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="save-bar" id="saveBar">
+  <div class="save-bar-inner">
+    <button type="button" class="btn-primary" id="saveBtn" onclick="saveEntry()">Salva giornata</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  // ⬇️ INCOLLA QUI L'URL DEL TUO APPS SCRIPT (che finisce per /exec)
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyBLoN0Gp3ZxcF_m67s_hGD5iIcwybehDZoIN8xpUL7lG0eOgIuZIRdBM2xoCEvSM/exec";
+
+  const START_DATE = "2026-12-31";
+  const LOCAL_KEY = "diario_inoue_senvelgo_v1";
+
+  let entries = {};
+  let currentState = {
+    mood: "Normale",
+    activity: "Normale",
+    pee: "Normale"
+  };
+
+  function isConfigured() {
+    return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("http") && !APPS_SCRIPT_URL.includes("XXXXXXX");
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 2400);
+  }
+
+  function setSyncStatus(mode, text) {
+    const dot = document.getElementById("syncDot");
+    const label = document.getElementById("syncText");
+    dot.className = "sync-dot" + (mode === "ok" ? "" : mode === "error" ? " error" : " offline");
+    label.textContent = text;
+  }
+
+  function getDayNumber(dateStr) {
+    const d1 = new Date(START_DATE + "T00:00:00");
+    const d2 = new Date(dateStr + "T00:00:00");
+    const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    return diff + 1;
+  }
+
+  function formatDateIT(dateStr) {
+    if (!dateStr) return "";
+    const parts = dateStr.split("-");
+    if (parts.length !== 3) return dateStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function todayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function init() {
+    try {
+      const cached = localStorage.getItem(LOCAL_KEY);
+      if (cached) entries = JSON.parse(cached);
+    } catch (e) {}
+
+    const dateInput = document.getElementById("entryDate");
+    const t = todayStr();
+    dateInput.value = t >= START_DATE ? t : START_DATE;
+    dateInput.addEventListener("change", () => loadDateIntoForm(dateInput.value));
+
+    loadDateIntoForm(dateInput.value);
+    renderHistory();
+
+    if (isConfigured()) {
+      loadFromCloud(false);
+    } else {
+      setSyncStatus("offline", "URL non impostato");
+    }
+  }
+
+  function shiftDate(delta) {
+    const input = document.getElementById("entryDate");
+    const d = new Date(input.value + "T12:00:00");
+    d.setDate(d.getDate() + delta);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    input.value = `${y}-${m}-${day}`;
+    loadDateIntoForm(input.value);
+  }
+
+  function switchTab(tab) {
+    const isToday = tab === "today";
+    document.getElementById("tabToday").classList.toggle("hidden", !isToday);
+    document.getElementById("saveBar").classList.toggle("hidden", !isToday);
+    document.getElementById("tabHistory").classList.toggle("hidden", isToday);
+    document.getElementById("tabTodayBtn").classList.toggle("active", isToday);
+    document.getElementById("tabHistoryBtn").classList.toggle("active", !isToday);
+    if (!isToday) renderHistory();
+  }
+
+  function toggleSenvelgo() {
+    const cb = document.getElementById("senvelgoCheck");
+    cb.checked = !cb.checked;
+    updateSenvelgoStyle();
+  }
+
+  function updateSenvelgoStyle() {
+    const cb = document.getElementById("senvelgoCheck");
+    document.getElementById("senvelgoCard").classList.toggle("checked", cb.checked);
+  }
+
+  function setChoice(field, val) {
+    currentState[field] = val;
+    const groupId = field + "Group";
+    const buttons = document.getElementById(groupId).querySelectorAll(".chip-btn");
+    buttons.forEach(btn => {
+      btn.classList.remove("selected", "danger-sel", "warn-sel", "ok-sel");
+      if (btn.dataset.val === val) {
+        if (field === "mood" && val === "Abbattuto") btn.classList.add("danger-sel");
+        else if (field === "activity" && val !== "Normale") btn.classList.add("warn-sel");
+        else if (field === "pee" && val === "Tanta") btn.classList.add("warn-sel");
+        else btn.classList.add("selected");
+      }
+    });
+  }
+
+  function checkAlerts() {
+    const k = document.getElementById("ketonesSelect").value;
+    const isKetonePos = k && k !== "Negativo";
+    document.getElementById("ketoneAlert").classList.toggle("hidden", !isKetonePos);
+
+    const w = parseFloat(document.getElementById("waterInput").value);
+    document.getElementById("waterAlert").classList.toggle("hidden", !(w > 235));
+  }
+
+  function loadDateIntoForm(dateStr) {
+    const dayNum = getDayNumber(dateStr);
+    const pill = document.getElementById("dayBadge");
+    pill.textContent = dayNum >= 1 ? `Giorno ${dayNum}` : `Pre-terapia (${dayNum})`;
+
+    const isCheckDay = dayNum >= 1 && (dayNum % 2 === 1);
+    document.getElementById("reminderBanner").classList.toggle("hidden", !isCheckDay);
+
+    const rec = entries[dateStr] || {
+      senvelgo: false,
+      dose: "0.3",
+      weight: "",
+      ketones: "",
+      mood: "Normale",
+      activity: "Normale",
+      water: "",
+      pee: "Normale",
+      food: "",
+      notes: ""
+    };
+
+    document.getElementById("senvelgoCheck").checked = !!rec.senvelgo;
+    updateSenvelgoStyle();
+    document.getElementById("doseInput").value = rec.dose !== "" ? rec.dose : "0.3";
+    document.getElementById("weightInput").value = rec.weight !== "" && rec.weight !== undefined ? rec.weight : "";
+    document.getElementById("ketonesSelect").value = rec.ketones || "";
+    setChoice("mood", rec.mood || "Normale");
+    setChoice("activity", rec.activity || "Normale");
+    setChoice("pee", rec.pee || "Normale");
+    document.getElementById("waterInput").value = rec.water !== "" && rec.water !== undefined ? rec.water : "";
+    document.getElementById("foodInput").value = rec.food || "";
+    document.getElementById("notesInput").value = rec.notes || "";
+    checkAlerts();
+  }
+
+  async function loadFromCloud(notify) {
+    if (!isConfigured()) {
+      setSyncStatus("offline", "URL non impostato");
+      if (notify) showToast("Imposta prima l'URL Apps Script nel codice");
+      return;
+    }
+    setSyncStatus("offline", "Sincronizzo...");
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?t=" + Date.now());
+      const json = await res.json();
+      if (json && json.status === "ok" && json.data) {
+        entries = { ...entries, ...json.data };
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        loadDateIntoForm(document.getElementById("entryDate").value);
+        renderHistory();
+        setSyncStatus("ok", "Google Fogli OK");
+        if (notify) showToast("Dati aggiornati da Google Fogli");
+      } else {
+        setSyncStatus("error", "Errore lettura");
+      }
+    } catch (e) {
+      setSyncStatus("error", "Offline / Errore");
+      if (notify) showToast("Impossibile raggiungere Google Fogli");
+    }
+  }
+
+  async function saveEntry() {
+    const dateStr = document.getElementById("entryDate").value;
+    const dayNum = getDayNumber(dateStr);
+    const weightVal = document.getElementById("weightInput").value;
+    const waterVal = document.getElementById("waterInput").value;
+
+    const payload = {
+      date: dateStr,
+      dayNum: dayNum >= 1 ? dayNum : "",
+      senvelgo: document.getElementById("senvelgoCheck").checked,
+      dose: document.getElementById("doseInput").value || "0.3",
+      weight: weightVal === "" ? "" : parseFloat(weightVal),
+      ketones: document.getElementById("ketonesSelect").value,
+      mood: currentState.mood,
+      activity: currentState.activity,
+      water: waterVal === "" ? "" : parseFloat(waterVal),
+      pee: currentState.pee,
+      food: document.getElementById("foodInput").value.trim(),
+      notes: document.getElementById("notesInput").value.trim()
+    };
+
+    entries[dateStr] = payload;
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+    renderHistory();
+
+    if (!isConfigured()) {
+      showToast("Salvato in locale (sostituisci XXXXXXX/exec)");
+      return;
+    }
+
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.textContent = "Salvataggio...";
+    setSyncStatus("offline", "Salvataggio...");
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      setSyncStatus("ok", "Google Fogli OK");
+      showToast("Salvato su Google Fogli ✓");
+    } catch (e) {
+      setSyncStatus("error", "Salvato solo locale");
+      showToast("Errore rete: salvato sul telefono");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Salva giornata";
+    }
+  }
+
+  function renderHistory() {
+    const tbody = document.getElementById("historyBody");
+    const keys = Object.keys(entries).sort().reverse();
+    document.getElementById("countRecords").textContent = keys.length;
+
+    if (keys.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b7280;padding:18px;">Nessuna registrazione ancora.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = keys.map(k => {
+      const r = entries[k];
+      const dayNum = getDayNumber(k);
+      const ket = r.ketones || "-";
+      const ketCls = ket === "Negativo" ? "tag-ok" : (ket !== "-" ? "tag-bad" : "");
+      return `<tr onclick="document.getElementById('entryDate').value='${k}';loadDateIntoForm('${k}');switchTab('today');" style="cursor:pointer;">
+        <td><strong>${formatDateIT(k)}</strong></td>
+        <td>${dayNum >= 1 ? dayNum : "-"}</td>
+        <td>${r.senvelgo ? '<span class="tag-ok">Sì (' + (r.dose || '0.3') + ')</span>' : 'No'}</td>
+        <td>${r.weight !== "" && r.weight !== undefined ? r.weight + ' kg' : '-'}</td>
+        <td>${ketCls ? '<span class="' + ketCls + '">' + ket + '</span>' : ket}</td>
+        <td>${r.mood || '-'}</td>
+        <td>${r.activity || '-'}</td>
+        <td>${r.water !== "" && r.water !== undefined ? r.water + ' ml' : '-'}</td>
+        <td>${r.pee || '-'}</td>
+        <td>${r.food || '-'}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function exportCSV() {
+    const keys = Object.keys(entries).sort();
+    if (keys.length === 0) {
+      showToast("Nessun dato da esportare");
+      return;
+    }
+    const headers = [
+      "Data", "Giorno Terapia", "Senvelgo", "Dose (ml)", "Peso (kg)",
+      "Chetoni", "Umore", "Attività", "Acqua (ml)", "Pipì", "Cibo / Quantità", "Note"
+    ];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = keys.map(k => {
+      const r = entries[k];
+      return [
+        formatDateIT(k),
+        getDayNumber(k),
+        r.senvelgo ? "Sì" : "No",
+        String(r.dose || "0.3").replace(".", ","),
+        r.weight !== "" && r.weight !== undefined ? String(r.weight).replace(".", ",") : "",
+        r.ketones || "",
+        r.mood || "",
+        r.activity || "",
+        r.water !== "" && r.water !== undefined ? r.water : "",
+        r.pee || "",
+        r.food || "",
+        r.notes || ""
+      ].map(esc).join(";");
+    });
+
+    const csv = "﻿" + headers.map(esc).join(";") + "
+" + rows.join("
+");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `diario_inoue_senvelgo_${todayStr()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("File Excel (.csv) scaricato");
+  }
+
+  init();
+</script>
+</body>
+</html>
