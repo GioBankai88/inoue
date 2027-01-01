@@ -618,6 +618,99 @@
     .conn-err { color: #fca5a5; }
     .visit-block-label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--primary); margin-bottom: 1px; white-space: normal; }
 
+    /* ---------- PIPÌ ---------- */
+    .pee-btn { width: 100%; padding: 16px; font-size: 1.05rem; border-radius: 14px; }
+    .pee-undo {
+      min-height: 34px;
+      margin: 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #86efac;
+    }
+    .pee-undo button {
+      background: transparent;
+      border: 1px solid #2e3a54;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .litter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .litter-row .txt { flex: 1; font-size: 0.82rem; color: #cbd5e1; line-height: 1.3; }
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0b0f18;
+      border: 1px solid #283248;
+      color: var(--primary);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pee-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .pee-row:last-child { border-bottom: none; }
+    .pee-time { font-weight: 800; min-width: 44px; font-variant-numeric: tabular-nums; }
+    .pee-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #7dd3fc; }
+    .pee-tag.litter { background: var(--primary-dim); color: var(--primary); }
+    .pee-del { margin-left: auto; background: transparent; border: none; color: var(--muted); font-size: 1.05rem; padding: 4px 8px; cursor: pointer; }
+    .link-btn {
+      margin-top: 8px;
+      width: 100%;
+      background: transparent;
+      border: 1px dashed #2e3a54;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ---------- AVVISI (pappa / medicina già registrate) ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px calc(20px + env(safe-area-inset-right, 0px)) 20px calc(20px + env(safe-area-inset-left, 0px));
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid rgba(245, 183, 0, 0.55);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+    .modal-title { font-weight: 800; font-size: 1.02rem; color: #fcd34d; margin-bottom: 8px; }
+    .modal-text { font-size: 0.88rem; line-height: 1.5; color: #cbd5e1; margin-bottom: 14px; overflow-wrap: anywhere; }
+    .modal-text b { color: #f8fafc; }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .modal-actions button { width: 100%; }
+
     .hidden { display: none !important; }
 
     .toast {
@@ -732,9 +825,48 @@
       <div class="field">
         <label>Somministrato da</label>
         <div class="btn-group" id="givenByGroup">
-          <button type="button" class="chip-btn" data-val="Gio" onclick="setChoice('givenBy', 'Gio')">Gio</button>
+          <button type="button" class="chip-btn" data-val="Gio" onclick="setChoice('givenBy', 'Gio')">Giovanni</button>
           <button type="button" class="chip-btn" data-val="Linda" onclick="setChoice('givenBy', 'Linda')">Linda</button>
         </div>
+      </div>
+    </div>
+
+    <!-- PIPÌ: registrazione a tocco -->
+    <div class="card" id="peeCard">
+      <div class="section-title">
+        <span>🚽 Pipì</span>
+        <span class="badge-2d" id="peeCountBadge">0 registrate</span>
+      </div>
+
+      <div class="field">
+        <label>Chi registra (su questo telefono)</label>
+        <div class="btn-group" id="personGroup">
+          <button type="button" class="chip-btn" data-val="Linda" onclick="setPerson('Linda')">Linda</button>
+          <button type="button" class="chip-btn" data-val="Giovanni" onclick="setPerson('Giovanni')">Giovanni</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary pee-btn" id="peeAddBtn" onclick="addPeeEvent(1, 'vista')">＋ Pipì vista adesso</button>
+      <div class="pee-undo" id="peeUndo" aria-live="polite" aria-atomic="true"></div>
+
+      <div class="litter-row">
+        <span class="txt">Pulizia lettiera<br><span class="hint" style="margin:0;">palline trovate</span></span>
+        <button type="button" class="step-btn" aria-label="Una pallina in meno" onclick="changeLitter(-1)">−</button>
+        <span id="litterCount" style="min-width:22px;text-align:center;font-weight:800;font-size:1.05rem;">1</span>
+        <button type="button" class="step-btn" aria-label="Una pallina in più" onclick="changeLitter(1)">+</button>
+        <button type="button" class="btn-secondary btn-gold-outline" onclick="addPeeEvent(litterCount, 'lettiera')">Aggiungi</button>
+      </div>
+
+      <div id="peeList" style="margin-top:8px;"></div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>Categoria del giorno <span class="hint" id="peeModeLabel" style="display:inline;font-weight:500;"></span></label>
+        <div class="btn-group" id="peeGroup">
+          <button type="button" class="chip-btn" data-val="Poca" onclick="choosePeeManual('Poca')">Poca<span class="chip-sub">0-1</span></button>
+          <button type="button" class="chip-btn" data-val="Normale" onclick="choosePeeManual('Normale')">Normale<span class="chip-sub">2-3</span></button>
+          <button type="button" class="chip-btn" data-val="Tanta" onclick="choosePeeManual('Tanta')">Tanta<span class="chip-sub">4+</span></button>
+        </div>
+        <button type="button" class="link-btn hidden" id="peeAutoBtn" onclick="choosePeeManual(null)">Torna al calcolo automatico</button>
       </div>
     </div>
 
@@ -800,15 +932,6 @@
       </div>
 
       <div class="field">
-        <label>Pipì</label>
-        <div class="btn-group" id="peeGroup">
-          <button type="button" class="chip-btn" data-val="Poca" onclick="setChoice('pee', 'Poca')">Poca<span class="chip-sub">0-1</span></button>
-          <button type="button" class="chip-btn" data-val="Normale" onclick="setChoice('pee', 'Normale')">Normale<span class="chip-sub">2-3</span></button>
-          <button type="button" class="chip-btn" data-val="Tanta" onclick="setChoice('pee', 'Tanta')">Tanta<span class="chip-sub">4+</span></button>
-        </div>
-      </div>
-
-      <div class="field">
         <label for="waterInput">Acqua bevuta (ml)</label>
         <input type="number" id="waterInput" step="5" placeholder="es. 180" inputmode="numeric" oninput="checkAlerts()" />
         <div class="hint" id="waterThresholdHint">Soglia dinamica: &lt; 235 ml/giorno (50 ml/kg su 4,70 kg). Caricamento: 350ml al giorno.</div>
@@ -831,7 +954,8 @@
           <button type="button" class="chip-btn small-preset" onclick="addFoodPreset('Dieta diabetica')">+ Diabetica</button>
           <button type="button" class="chip-btn small-preset" onclick="addFoodPreset('Almo Secco 40g')">+ Almo Secco 40g</button>
         </div>
-        <textarea id="foodInput" rows="2" placeholder="es. Umido Tonno&amp;Alicette 85g + Almo Secco 40g"></textarea>
+        <div id="foodAlreadyNote" class="banner warn hidden" style="margin:0 0 6px;"></div>
+        <textarea id="foodInput" rows="2" placeholder="es. Umido Tonno&amp;Alicette 85g + Almo Secco 40g" onfocus="onFoodFocus()"></textarea>
       </div>
 
       <div class="field">
@@ -908,12 +1032,13 @@
     </div>
 
     <div class="card">
-      <div class="section-title">🚽 Pipì</div>
+      <div class="section-title"><span>🚽 Pipì al giorno</span><span class="badge-2d">viste + lettiera</span></div>
       <div class="chart-box" id="peeChartBox"></div>
       <div class="legend-row">
         <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span> Poca (0-1)</span>
         <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span> Normale (2-3)</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#f5b700;"></span> Tanta (4+)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span> Tanta (4+)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:rgba(139,149,167,0.35);"></span> Solo categoria, senza conteggio</span>
       </div>
     </div>
 
@@ -1086,6 +1211,14 @@
 
 <div id="toast" class="toast hidden"></div>
 
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzA5exzaSAmr7248g91WpBAj6ROtE0OWhkRnOVgLTgqe_gLt4CEXBhfrCXvy4C_BtU/exec";
 
@@ -1101,6 +1234,16 @@
   let syncQueue = [];
   let chartRangeDays = 60;
   let currentTab = "today";
+  let formLoadedRec = null;   // come era il giorno quando è stato aperto nel modulo
+  let foodAckDate = null;     // avviso "pappa già registrata" già confermato per questa data
+  let peeManual = false;
+
+  const DEFAULT_REC = {
+    senvelgo: false, dose: "0.3", doseTime: "", givenBy: "Linda",
+    weight: "", ketones: "", vomit: false, lethargy: false,
+    mood: "Normale", activity: "Normale", pee: "Normale", peeManual: false,
+    water: "", appetite: "Normale", food: "", notes: ""
+  };
 
   let currentState = {
     mood: "Normale",
@@ -1338,6 +1481,9 @@
     resetVisitForm();
     renderVisits();
     renderConnStatus();
+    loadPeeLocal();
+    setPerson(devicePerson, true);
+    renderPeeSection();
 
     document.getElementById("tabCharts").addEventListener("click", onChartTap);
 
@@ -1400,12 +1546,22 @@
     if (isDanger) checkAlerts();
   }
 
-  function onSenvelgoChanged() {
+  async function onSenvelgoChanged() {
     const cb = document.getElementById("senvelgoCheck");
     const timeEl = document.getElementById("doseTimeInput");
-    const isToday = document.getElementById("entryDate").value === todayStr();
+    const date = document.getElementById("entryDate").value;
+    const isToday = date === todayStr();
     if (cb.checked && !timeEl.value && isToday) timeEl.value = nowTimeStr();
     updateToggleStyles();
+    if (!cb.checked || useDemoData) return;
+    if (formLoadedRec && formLoadedRec.senvelgo) return;
+    // Controllo subito se l'altra persona ha già dato la dose
+    let rec = entries[date];
+    const fresh = await fetchLatestDay(date);
+    if (fresh.ok) rec = fresh.rec;
+    if (rec && rec.senvelgo && document.getElementById("entryDate").value === date) {
+      await doseAlreadyGiven(rec);
+    }
   }
 
   function updateToggleStyles() {
@@ -1429,7 +1585,9 @@
     });
   }
 
-  function addFoodPreset(text) {
+  async function addFoodPreset(text) {
+    const ok = await confirmExtraMeal();
+    if (!ok) return;
     const el = document.getElementById("foodInput");
     el.value = el.value.trim() ? el.value.trim() + " + " + text : text;
   }
@@ -1462,12 +1620,12 @@
     document.getElementById("dietBanner").classList.toggle("hidden", !(dayNum >= 8 && dayNum <= 10));
 
     const active = getActiveEntries();
-    const rec = active[dateStr] || {
-      senvelgo: false, dose: "0.3", doseTime: "", givenBy: "Linda",
-      weight: "", ketones: "", vomit: false, lethargy: false,
-      mood: "Normale", activity: "Normale", pee: "Normale",
-      water: "", appetite: "Normale", food: "", notes: ""
-    };
+    const rec = active[dateStr] || Object.assign({}, DEFAULT_REC, { givenBy: personToGivenBy() });
+    formLoadedRec = active[dateStr] ? JSON.parse(JSON.stringify(active[dateStr])) : null;
+    foodAckDate = null;
+    document.getElementById("foodAlreadyNote").classList.add("hidden");
+    doseOverrideDate = null;
+    peeManual = !!rec.peeManual;
 
     document.getElementById("senvelgoCheck").checked = !!rec.senvelgo;
     document.getElementById("vomitCheck").checked = !!rec.vomit;
@@ -1482,6 +1640,7 @@
     setChoice("mood", rec.mood || "Normale");
     setChoice("activity", rec.activity || "Normale");
     setChoice("pee", rec.pee || "Normale");
+    renderPeeSection();
     setChoice("appetite", (rec.appetite === "Tutto" || rec.appetite === "Metà" || rec.appetite === "Nulla") ? "Normale" : (rec.appetite || "Normale"));
     document.getElementById("waterInput").value = rec.water !== "" && rec.water !== undefined ? rec.water : "";
     document.getElementById("foodInput").value = rec.food || "";
@@ -1529,6 +1688,7 @@
         setSyncStatus("ok", "Google Fogli OK");
         if (notify) showToast("Dati sincronizzati");
         loadVisitsFromCloud();
+        loadPeeFromCloud();
       } else {
         throw new Error("Lo script non ha restituito i dati del diario");
       }
@@ -1549,6 +1709,25 @@
 
     const dateStr = document.getElementById("entryDate").value;
     const dayNum = getDayNumber(dateStr);
+    const btnCheck = document.getElementById("saveBtn");
+
+    // Prima di salvare: guardo se nel frattempo l'altra persona ha salvato lo stesso giorno
+    let mergedFrom = null;
+    if (isConfigured()) {
+      btnCheck.disabled = true;
+      btnCheck.textContent = "Controllo...";
+      const fresh = await fetchLatestDay(dateStr);
+      btnCheck.disabled = false;
+      btnCheck.textContent = "Salva giornata";
+      if (fresh.ok && fresh.rec) {
+        const res = await resolveConflicts(dateStr, fresh.rec);
+        if (res === "cancel") return;
+        mergedFrom = res;
+      } else if (!fresh.ok && navigator.onLine === false) {
+        showToast("Offline: non posso verificare cosa ha registrato l'altra persona");
+      }
+    }
+
     const weightVal = document.getElementById("weightInput").value;
     const waterVal = document.getElementById("waterInput").value;
 
@@ -1566,13 +1745,16 @@
       mood: currentState.mood,
       activity: currentState.activity,
       pee: currentState.pee,
+      peeManual: peeManual,
       water: waterVal === "" ? "" : parseFloat(waterVal),
       appetite: currentState.appetite,
       food: document.getElementById("foodInput").value.trim(),
-      notes: document.getElementById("notesInput").value.trim()
+      notes: document.getElementById("notesInput").value.trim(),
+      savedBy: devicePerson
     };
 
     entries[dateStr] = payload;
+    formLoadedRec = JSON.parse(JSON.stringify(payload));
     localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
     updateHeaderPills();
     renderHistory();
@@ -1595,7 +1777,7 @@
         body: JSON.stringify(payload)
       });
       setSyncStatus("ok", "Google Fogli OK");
-      showToast("Salvato su Google Fogli ✓");
+      showToast(mergedFrom ? "Salvato ✓ (uniti i dati di " + mergedFrom + ")" : "Salvato su Google Fogli ✓");
     } catch (e) {
       syncQueue = syncQueue.filter(item => item.date !== payload.date);
       syncQueue.push(payload);
@@ -1780,37 +1962,51 @@
 
   function buildPeeChart(active) {
     const g = chartState.geom;
-    const W = g.width, H = 140;
+    const W = g.width, H = 160;
     const top = 10, bottom = H - 22, plotH = bottom - top;
-    const levels = { "Poca": 1, "Normale": 2, "Tanta": 3 };
-    const colors = { 1: C.blue, 2: C.green, 3: C.gold };
-    const counts = { Poca: 0, Normale: 0, Tanta: 0 };
+    const idx = peeIndexFor();
+    const info = chartState.days.map(d => ({ count: idx[d] !== undefined ? idx[d] : null, cat: effectivePee(active[d], idx[d]) }));
+    const maxCount = info.reduce((m, x) => Math.max(m, x.count || 0), 0);
+    const mx = Math.max(6, Math.ceil(maxCount / 2) * 2);
+    const yAt = v => bottom - (v / mx) * plotH;
+    const colOf = c => c === "Tanta" ? C.amber : (c === "Poca" ? C.blue : C.green);
+    const catH = { Poca: 1, Normale: 2.5, Tanta: 4.5 };
 
     let s = svgOpen(W, H, "");
+    s += '<rect x="' + g.x0 + '" y="' + yAt(mx).toFixed(1) + '" width="' + g.plotW + '" height="' + (yAt(3.5) - yAt(mx)).toFixed(1) + '" fill="rgba(245,158,11,0.07)" />';
+    s += '<rect x="' + g.x0 + '" y="' + yAt(3.5).toFixed(1) + '" width="' + g.plotW + '" height="' + (yAt(1.5) - yAt(3.5)).toFixed(1) + '" fill="rgba(34,197,94,0.06)" />';
+    s += '<rect x="' + g.x0 + '" y="' + yAt(1.5).toFixed(1) + '" width="' + g.plotW + '" height="' + (bottom - yAt(1.5)).toFixed(1) + '" fill="rgba(56,189,248,0.06)" />';
     s += decorBack(top, bottom);
-    [["Poca", 1], ["Normale", 2], ["Tanta", 3]].forEach(([t, v]) => {
-      const y = (bottom - (v / 3) * plotH).toFixed(1);
+    for (let v = 0; v <= mx; v += 2) {
+      const y = yAt(v).toFixed(1);
       s += '<line x1="' + g.x0 + '" y1="' + y + '" x2="' + g.x1 + '" y2="' + y + '" stroke="' + C.grid + '" stroke-width="1" />';
-      s += '<text x="' + (g.x0 - 6) + '" y="' + (Number(y) + 3.5) + '" text-anchor="end" fill="' + C.muted + '" font-size="10">' + t + '</text>';
-    });
+      s += '<text x="' + (g.x0 - 6) + '" y="' + (Number(y) + 3.5) + '" text-anchor="end" fill="' + C.muted + '" font-size="10">' + v + '</text>';
+    }
 
     const bw = g.band >= 3 ? g.band * 0.72 : g.band;
-    let any = false;
-    chartState.days.forEach((d, i) => {
-      const r = active[d];
-      const v = r ? levels[r.pee] : undefined;
-      if (!v) return;
+    let any = false, counted = 0, sum = 0;
+    info.forEach((x, i) => {
+      if (x.count === null && !x.cat) return;
       any = true;
-      counts[r.pee]++;
-      const h = (v / 3) * plotH;
-      s += '<rect x="' + (g.cx(i) - bw / 2).toFixed(1) + '" y="' + (bottom - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (bw > 4 ? 2 : 0) + '" fill="' + colors[v] + '" />';
+      const cx = g.cx(i);
+      if (x.count !== null) {
+        counted++; sum += x.count;
+        const h = Math.max(2, (Math.min(x.count, mx) / mx) * plotH);
+        s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (bottom - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (bw > 4 ? 2 : 0) + '" fill="' + colOf(x.cat) + '" />';
+        if (g.band >= 12) s += '<text x="' + cx.toFixed(1) + '" y="' + (bottom - h - 3).toFixed(1) + '" text-anchor="middle" fill="#e6ebf5" font-size="9.5">' + x.count + '</text>';
+      } else {
+        const h = (catH[x.cat] / mx) * plotH;
+        s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (bottom - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (bw > 4 ? 2 : 0) + '" fill="' + colOf(x.cat) + '" fill-opacity="0.35" />';
+      }
     });
 
     s += decorFront(top, bottom);
     s += xLabels(H - 6);
     if (!any) s += '<text x="' + ((g.x0 + g.x1) / 2) + '" y="' + ((top + bottom) / 2) + '" text-anchor="middle" fill="' + C.muted + '" font-size="12">Nessun dato nel periodo</text>';
     s += '</svg>';
-    const aria = "Pipì giorno per giorno: Poca " + counts.Poca + ", Normale " + counts.Normale + ", Tanta " + counts.Tanta + " giorni";
+    const aria = counted
+      ? "Pipì al giorno: media " + fmtNum(sum / counted, 1) + " su " + counted + " giorni contati"
+      : "Pipì al giorno: nessun conteggio nel periodo";
     return s.replace('aria-label=""', 'aria-label="' + escapeHtml(aria) + '"');
   }
 
@@ -1972,7 +2168,8 @@
     set("statDoses", therapyDays.length ? given + "/" + therapyDays.length : "–", therapyDays.length ? (missed ? "bad" : "good") : "");
     document.getElementById("statDosesSub").textContent = therapyDays.length ? (missed ? missed + " non registrate come date" : "nessuna saltata") : "nessun giorno di terapia";
 
-    const tanta = recDays.filter(d => active[d].pee === "Tanta").length;
+    const pIdx = peeIndexFor();
+    const tanta = chartState.days.filter(d => d <= today && effectivePee(active[d], pIdx[d]) === "Tanta").length;
     set("statPee", String(tanta), tanta ? "gold" : "");
     document.getElementById("statPeeSub").textContent = "su " + recDays.length + " giorni registrati";
 
@@ -2004,7 +2201,7 @@
         "💊 " + (r.senvelgo ? "Sì" + (r.givenBy ? " (" + escapeHtml(r.givenBy) + (r.doseTime ? " " + escapeHtml(r.doseTime) : "") + ")" : "") : "No"),
         "⚖️ " + (w !== null ? fmtNum(w, 2) + " kg" : "–"),
         "💧 " + (wa !== null ? wa + " ml" : "–"),
-        "🚽 " + escapeHtml(r.pee || "–"),
+        "🚽 " + escapeHtml(effectivePee(r, peeIndexFor()[d]) || "–") + (peeIndexFor()[d] !== undefined ? " (" + peeIndexFor()[d] + ")" : ""),
         "😊 " + escapeHtml(r.mood || "–"),
         "🍽️ " + escapeHtml(r.appetite || "–")
       ];
@@ -2050,6 +2247,7 @@
       return;
     }
 
+    const histPeeIdx = peeIndexFor();
     tbody.innerHTML = keys.map(k => {
       const r = active[k];
       const dayNum = getDayNumber(k);
@@ -2060,7 +2258,10 @@
       if (r.lethargy) alerts.push("Letargia");
       const mood = r.mood === "Abbattuto" ? '<span class="tag-bad">Abbattuto</span>' : escapeHtml(r.mood || "-");
       const act = r.activity && r.activity !== "Normale" ? '<span class="tag-warn">' + escapeHtml(r.activity) + '</span>' : escapeHtml(r.activity || "-");
-      const pee = r.pee === "Tanta" ? '<span class="tag-warn">Tanta</span>' : escapeHtml(r.pee || "-");
+      const pCount = histPeeIdx[k];
+      const pCat = effectivePee(r, pCount);
+      const pTxt = escapeHtml(pCat || "-") + (pCount !== undefined ? " (" + pCount + ")" : "");
+      const pee = pCat === "Tanta" ? '<span class="tag-warn">' + pTxt + '</span>' : pTxt;
       return '<tr onclick="openEntryFromHistory(\'' + k + '\')" style="cursor:pointer;">'
         + '<td><strong>' + formatDateIT(k) + '</strong></td>'
         + '<td>' + (dayNum >= 1 ? dayNum : "-") + '</td>'
@@ -2084,10 +2285,11 @@
     if (keys.length === 0) { showToast("Nessun dato da esportare"); return; }
     const headers = [
       "Data", "Giorno Terapia", "Senvelgo", "Dose (ml)", "Orario", "Da", "Peso (kg)",
-      "Chetoni", "Vomito", "Letargia", "Umore", "Attività", "Pipì", "Acqua (ml)",
+      "Chetoni", "Vomito", "Letargia", "Umore", "Attività", "Pipì", "Pipì (n.)", "Acqua (ml)",
       "Appetito", "Cibo / Quantità", "Note"
     ];
     const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+    const csvPeeIdx = peeIndexFor();
     const rows = keys.map(k => {
       const r = active[k];
       return [
@@ -2095,7 +2297,8 @@
         String(r.dose || "0.3").replace(".", ","), r.doseTime || "", r.givenBy || "",
         r.weight !== "" && r.weight !== undefined ? String(r.weight).replace(".", ",") : "",
         r.ketones || "", r.vomit ? "Sì" : "No", r.lethargy ? "Sì" : "No",
-        r.mood || "", r.activity || "", r.pee || "",
+        r.mood || "", r.activity || "", effectivePee(r, csvPeeIdx[k]) || "",
+        csvPeeIdx[k] !== undefined ? csvPeeIdx[k] : "",
         r.water !== "" && r.water !== undefined ? r.water : "",
         r.appetite || "", r.food || "", r.notes || ""
       ].map(esc).join(";");
@@ -2431,6 +2634,7 @@
         senvelgo: toBool(r.senvelgo),
         vomit: toBool(r.vomit),
         lethargy: toBool(r.lethargy),
+        peeManual: toBool(r.peeManual),
         doseTime: normTime(r.doseTime)
       });
       ["weight", "water", "dose", "ketones", "food", "notes"].forEach(f => {
@@ -2724,7 +2928,14 @@
       rows.push(["Acqua bevuta", "Media " + avg + " ml/giorno  (min " + Math.min.apply(null, vs) + ", max " + Math.max.apply(null, vs) + ")  -  soglia " + threshold + " ml (50 ml/kg su " + fmtNum(refWeight, 2) + " kg)"
         + "  -  giorni sopra soglia: " + overDays.length + (overDays.length ? " (" + listDates(overDays.map(x => x.d)) + ")" : ""), avg > threshold ? RED : INK]);
     } else rows.push(["Acqua bevuta", "Nessun dato nel periodo", MUTED]);
-    rows.push(["Pipì", "Poca (0-1): " + countOf("pee", "Poca") + "   Normale (2-3): " + countOf("pee", "Normale") + "   Tanta (4+): " + countOf("pee", "Tanta") + " giorni", countOf("pee", "Tanta") ? AMBER : INK]);
+    const pdfPeeIdx = peeIndexFor();
+    const peeCat = d => effectivePee(R(d), pdfPeeIdx[d]);
+    const peeDays = days.filter(d => peeCat(d));
+    const peeCounted = days.filter(d => pdfPeeIdx[d] !== undefined);
+    const nCat = c => peeDays.filter(d => peeCat(d) === c).length;
+    const peeAvg = peeCounted.length ? fmtNum(peeCounted.reduce((a, d) => a + pdfPeeIdx[d], 0) / peeCounted.length, 1) : null;
+    rows.push(["Pipì", "Poca (0-1): " + nCat("Poca") + "   Normale (2-3): " + nCat("Normale") + "   Tanta (4+): " + nCat("Tanta") + " giorni"
+      + (peeAvg !== null ? "  -  media " + peeAvg + " pipì/giorno su " + nGiorni(peeCounted.length) + " contati (viste + lettiera)" : ""), nCat("Tanta") ? AMBER : INK]);
     rows.push(["Umore", sadDays.length ? "Abbattuto " + sadDays.length + " giorni (" + listDates(sadDays) + "), normale " + countOf("mood", "Normale") : "Sempre normale (" + countOf("mood", "Normale") + " giorni)", sadDays.length ? RED : INK]);
     rows.push(["Appetito", "Poco: " + countOf("appetite", "Poco") + "   Normale: " + countOf("appetite", "Normale") + "   Tanto: " + countOf("appetite", "Tanto") + " giorni", countOf("appetite", "Poco") ? AMBER : INK]);
     rows.push(["Attività", "Normale: " + countOf("activity", "Normale") + "   Poco attivo: " + countOf("activity", "Poco attivo") + "   Iperattivo: " + countOf("activity", "Iperattivo") + " giorni", INK]);
@@ -2804,7 +3015,7 @@
     // strisce giornaliere
     const stripRows = [
       ["Senvelgo", r => r.senvelgo ? GREEN : (getDayNumber(r.date) >= 1 ? RED : EMPTY)],
-      ["Pipì", r => r.pee === "Tanta" ? AMBER : (r.pee === "Poca" ? BLUE : (r.pee ? GREEN : EMPTY))],
+      ["Pipì", r => { const c = effectivePee(r, pdfPeeIdx[r.date]); return c === "Tanta" ? AMBER : (c === "Poca" ? BLUE : (c ? GREEN : EMPTY)); }],
       ["Umore", r => r.mood === "Abbattuto" ? RED : (r.mood ? GREEN : EMPTY)],
       ["Appetito", r => r.appetite === "Poco" ? AMBER : (r.appetite === "Tanto" ? BLUE : (r.appetite ? GREEN : EMPTY))],
       ["Attività", r => r.activity === "Poco attivo" ? AMBER : (r.activity === "Iperattivo" ? BLUE : (r.activity ? GREEN : EMPTY))],
@@ -2875,7 +3086,7 @@
           [w !== null ? fmtNum(w, 2) : "-", INK],
           [r.ketones || "-", r.ketones && r.ketones !== "Negativo" ? RED : INK, r.ketones && r.ketones !== "Negativo"],
           [wa !== null ? wa + " ml" : "-", wa !== null && wa > threshold ? RED : INK],
-          [r.pee || "-", r.pee === "Tanta" ? AMBER : INK],
+          [(peeCat(d) || "-") + (pdfPeeIdx[d] !== undefined ? " (" + pdfPeeIdx[d] + ")" : ""), peeCat(d) === "Tanta" ? AMBER : INK],
           [r.mood || "-", r.mood === "Abbattuto" ? RED : INK],
           [r.appetite || "-", r.appetite === "Poco" ? AMBER : INK],
           [r.activity || "-", r.activity && r.activity !== "Normale" ? AMBER : INK],
@@ -2974,6 +3185,468 @@
     }
   }
 
+  /* =================== PIPÌ A TOCCO =================== */
+  // Ogni pipì vista (o gruppo di palline in lettiera) è un evento salvato sul telefono
+  // e, se lo script è aggiornato, nel foglio Google "Pipì". Il conteggio del giorno
+  // decide la categoria (0-1 Poca, 2-3 Normale, 4+ Tanta) salvo scelta manuale.
+
+  const PEE_KEY = "diario_inoue_pipi_v6";
+  const PEE_DEL_KEY = "diario_inoue_pipi_eliminate_v6";
+  const PEE_CLOUD_KEY = "diario_inoue_pipi_cloud_ok_v6";
+  const PERSON_KEY = "diario_inoue_persona_v6";
+
+  let peeEvents = {};
+  let deletedPeeIds = [];
+  let peeCloudReady = false;
+  let peeVersion = 0;
+  let peeIdxCache = { v: -1, demo: null, idx: {} };
+  let litterCount = 1;
+  let lastPeeId = null;
+  let peeUndoTimer = null;
+  let peeSyncing = false;
+  let peeSyncAgain = false;
+  let devicePerson = "Linda";
+  try { devicePerson = localStorage.getItem(PERSON_KEY) || "Linda"; } catch (e) {}
+
+  function personToGivenBy() {
+    return devicePerson === "Giovanni" ? "Gio" : "Linda";
+  }
+
+  function setPerson(p, silent) {
+    devicePerson = p === "Giovanni" ? "Giovanni" : "Linda";
+    try { localStorage.setItem(PERSON_KEY, devicePerson); } catch (e) {}
+    setChoice("person", devicePerson);
+    if (!silent) showToast("Su questo telefono registra: " + devicePerson);
+  }
+
+  function loadPeeLocal() {
+    try {
+      const v = localStorage.getItem(PEE_KEY);
+      if (v) peeEvents = JSON.parse(v) || {};
+      const d = localStorage.getItem(PEE_DEL_KEY);
+      if (d) deletedPeeIds = JSON.parse(d) || [];
+      peeCloudReady = localStorage.getItem(PEE_CLOUD_KEY) === "1";
+    } catch (e) {}
+    peeVersion++;
+  }
+
+  function savePeeLocal() {
+    try {
+      localStorage.setItem(PEE_KEY, JSON.stringify(peeEvents));
+      localStorage.setItem(PEE_DEL_KEY, JSON.stringify(deletedPeeIds));
+    } catch (e) {}
+  }
+
+  function autoCat(c) {
+    return c <= 1 ? "Poca" : (c <= 3 ? "Normale" : "Tanta");
+  }
+
+  // Numero di pipì per data (vuoto in modalità demo)
+  function peeIndexFor() {
+    if (useDemoData) return {};
+    if (peeIdxCache.v === peeVersion) return peeIdxCache.idx;
+    const idx = {};
+    Object.values(peeEvents).forEach(e => {
+      if (!e || !e.date) return;
+      idx[e.date] = (idx[e.date] || 0) + (Number(e.qty) || 1);
+    });
+    peeIdxCache = { v: peeVersion, idx: idx };
+    return idx;
+  }
+
+  // Categoria "vera" di un giorno: scelta a mano > conteggio > categoria salvata
+  function effectivePee(rec, count) {
+    if (rec && rec.peeManual && rec.pee) return rec.pee;
+    if (count !== undefined && count !== null) return autoCat(count);
+    return rec && rec.pee ? rec.pee : "";
+  }
+
+  function peeListFor(date) {
+    if (useDemoData) return [];
+    return Object.values(peeEvents).filter(e => e.date === date)
+      .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99") || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function renderPeeSection() {
+    const date = document.getElementById("entryDate").value;
+    if (!date) return;
+    const isToday = date === todayStr();
+    const list = peeListFor(date);
+    const count = list.reduce((a, e) => a + (Number(e.qty) || 1), 0);
+
+    document.getElementById("peeCountBadge").textContent = count + (count === 1 ? " registrata" : " registrate");
+    document.getElementById("peeAddBtn").textContent = isToday ? "＋ Pipì vista adesso" : "＋ Aggiungi pipì al " + formatShortDateIT(date);
+    document.getElementById("litterCount").textContent = litterCount;
+
+    const box = document.getElementById("peeList");
+    box.innerHTML = list.length ? list.map(e =>
+      '<div class="pee-row"><span class="pee-time">' + escapeHtml(e.time || "—") + '</span>'
+      + '<span>' + escapeHtml(e.who || "") + '</span>'
+      + '<span class="pee-tag' + (e.src === "lettiera" ? " litter" : "") + '">' + (e.src === "lettiera" ? "lettiera ×" + (Number(e.qty) || 1) : "vista") + '</span>'
+      + '<button type="button" class="pee-del" aria-label="Elimina pipì delle ' + escapeHtml(e.time || "") + '" onclick="deletePeeEvent(\'' + escapeHtml(e.id) + '\')">✕</button></div>'
+    ).join("") : '<div class="hint" style="padding:4px 0;">Nessuna pipì registrata per questo giorno.</div>';
+
+    if (!peeManual && list.length) setChoice("pee", autoCat(count));
+    document.getElementById("peeModeLabel").textContent = peeManual
+      ? "· scelta a mano"
+      : (list.length ? "· automatica da " + count : "· aggiungi le pipì o scegli a mano");
+    document.getElementById("peeAutoBtn").classList.toggle("hidden", !peeManual);
+  }
+
+  function choosePeeManual(v) {
+    if (v === null) {
+      peeManual = false;
+    } else {
+      peeManual = true;
+      setChoice("pee", v);
+    }
+    renderPeeSection();
+  }
+
+  function changeLitter(d) {
+    litterCount = Math.max(1, Math.min(9, litterCount + d));
+    document.getElementById("litterCount").textContent = litterCount;
+  }
+
+  function addPeeEvent(qty, src) {
+    if (useDemoData) { showToast("Esci dalla demo per registrare"); return; }
+    const date = document.getElementById("entryDate").value;
+    const isToday = date === todayStr();
+    const ev = {
+      id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: date,
+      time: isToday ? nowTimeStr() : "",
+      who: devicePerson,
+      src: src,
+      qty: Math.max(1, Math.round(Number(qty)) || 1),
+      synced: false,
+      createdAt: Date.now()
+    };
+    peeEvents[ev.id] = ev;
+    peeVersion++;
+    savePeeLocal();
+    lastPeeId = ev.id;
+    if (src === "lettiera") litterCount = 1;
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+
+    const u = document.getElementById("peeUndo");
+    u.innerHTML = '<span>✓ ' + (src === "vista" ? "Pipì registrata" : ev.qty + (ev.qty === 1 ? " pallina registrata" : " palline registrate"))
+      + (ev.time ? " alle " + ev.time : " il " + formatShortDateIT(date)) + '</span><button type="button" onclick="undoPee()">Annulla</button>';
+    clearTimeout(peeUndoTimer);
+    peeUndoTimer = setTimeout(() => { u.innerHTML = ""; }, 7000);
+
+    renderPeeSection();
+    syncPee();
+  }
+
+  function undoPee() {
+    if (lastPeeId) deletePeeEvent(lastPeeId);
+    lastPeeId = null;
+    const u = document.getElementById("peeUndo");
+    u.textContent = "Annullata";
+    clearTimeout(peeUndoTimer);
+    peeUndoTimer = setTimeout(() => { u.innerHTML = ""; }, 2000);
+  }
+
+  function deletePeeEvent(id) {
+    const e = peeEvents[id];
+    if (!e) return;
+    if (e.synced || peeCloudReady) deletedPeeIds.push(id);
+    delete peeEvents[id];
+    peeVersion++;
+    savePeeLocal();
+    renderPeeSection();
+    syncPee();
+  }
+
+  async function syncPee() {
+    if (!isConfigured() || !peeCloudReady) return false;
+    if (peeSyncing) { peeSyncAgain = true; return false; }
+    peeSyncing = true;
+    let ok = true;
+    try {
+      for (const id of deletedPeeIds.slice()) {
+        try {
+          await postToScript({ type: "peeDelete", id: id });
+          deletedPeeIds = deletedPeeIds.filter(x => x !== id);
+        } catch (e) { ok = false; }
+      }
+      for (const e of Object.values(peeEvents)) {
+        if (e.synced) continue;
+        try {
+          await postToScript({ type: "pee", id: e.id, date: e.date, time: e.time, who: e.who, src: e.src, qty: e.qty });
+          e.synced = true;
+        } catch (err) { ok = false; }
+      }
+      savePeeLocal();
+    } finally {
+      peeSyncing = false;
+    }
+    if (peeSyncAgain) { peeSyncAgain = false; return syncPee(); }
+    return ok;
+  }
+
+  async function loadPeeFromCloud() {
+    if (!isConfigured()) return;
+    try {
+      const json = await fetchScriptJson("type=pee");
+      if (Array.isArray(json.pee)) {
+        peeCloudReady = true;
+        try { localStorage.setItem(PEE_CLOUD_KEY, "1"); } catch (e) {}
+        const cloudIds = new Set();
+        json.pee.forEach(cv => {
+          const id = String(cv.id || "");
+          const date = normalizeDateKey(cv.date);
+          if (!id || !date) return;
+          cloudIds.add(id);
+          if (deletedPeeIds.includes(id)) return;
+          const local = peeEvents[id];
+          if (local && !local.synced) return;
+          peeEvents[id] = {
+            id: id, date: date, time: normTime(cv.time), who: String(cv.who || ""),
+            src: cv.src === "lettiera" ? "lettiera" : "vista", qty: Math.max(1, Number(cv.qty) || 1),
+            synced: true, createdAt: local ? local.createdAt : 0
+          };
+        });
+        Object.keys(peeEvents).forEach(id => {
+          if (peeEvents[id].synced && !cloudIds.has(id)) delete peeEvents[id];
+        });
+        peeVersion++;
+        savePeeLocal();
+        renderPeeSection();
+        if (currentTab === "charts") renderCharts();
+        if (currentTab === "history") renderHistory();
+        await syncPee();
+      } else {
+        peeCloudReady = false;
+        try { localStorage.removeItem(PEE_CLOUD_KEY); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* =================== AVVISI: PAPPA E MEDICINA GIÀ REGISTRATE =================== */
+
+  let modalBusy = Promise.resolve();
+
+  function askModal(title, html, buttons) {
+    const run = () => new Promise(resolve => {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalText").innerHTML = html;
+      const box = document.getElementById("modalActions");
+      box.innerHTML = "";
+      buttons.forEach(b => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = b.style === "primary" ? "btn-primary" : (b.style === "danger" ? "btn-danger" : "btn-secondary");
+        el.textContent = b.label;
+        el.onclick = () => {
+          document.getElementById("modal").classList.add("hidden");
+          resolve(b.value);
+        };
+        box.appendChild(el);
+      });
+      document.getElementById("modal").classList.remove("hidden");
+      const first = box.querySelector("button");
+      if (first) first.focus();
+    });
+    modalBusy = modalBusy.then(run, run);
+    return modalBusy;
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  }
+
+  let freshCache = { t: 0, data: null };
+
+  // Scarica al volo il diario da Google per vedere cosa ha registrato l'altra persona
+  async function fetchLatestDay(date, ms) {
+    if (!isConfigured() || useDemoData || navigator.onLine === false) return { ok: false };
+    try {
+      let data;
+      if (freshCache.data && Date.now() - freshCache.t < 4000) {
+        data = freshCache.data;
+      } else {
+        const json = await withTimeout(fetchScriptJson(""), ms || 6000);
+        if (!json.data || typeof json.data !== "object") return { ok: false };
+        data = sanitizeEntries(json.data);
+        freshCache = { t: Date.now(), data: data };
+        entries = Object.assign({}, entries, data);
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(entries)); } catch (e) {}
+        updateHeaderPills();
+      }
+      return { ok: true, rec: data[date] || null };
+    } catch (e) {
+      return { ok: false };
+    }
+  }
+
+  let doseOverrideDate = null;
+
+  async function doseAlreadyGiven(rec) {
+    const date = document.getElementById("entryDate").value;
+    if (doseOverrideDate === date) return "mine";
+    const who = rec.givenBy === "Gio" ? "Giovanni" : (rec.givenBy || rec.savedBy || "qualcuno");
+    const when = rec.doseTime ? " alle <b>" + escapeHtml(rec.doseTime) + "</b>" : "";
+    const choice = await askModal("⚠️ Dose Senvelgo già registrata",
+      "Per " + (date === todayStr() ? "oggi" : "il " + formatDateIT(date)) + " la dose risulta già data da <b>" + escapeHtml(who) + "</b>" + when + ".<br><br>"
+      + "<b>Non somministrare un’altra dose.</b> Senvelgo va dato una sola volta al giorno.",
+      [
+        { label: "Ok, non la do (tengo la sua registrazione)", value: "keep", style: "primary" },
+        { label: "Registra comunque la mia", value: "mine" }
+      ]);
+    if (choice === "keep") {
+      applyToForm("senvelgo", true);
+      applyToForm("dose", rec.dose);
+      applyToForm("doseTime", rec.doseTime);
+      applyToForm("givenBy", rec.givenBy);
+      formLoadedRec = Object.assign({}, formLoadedRec || Object.assign({}, DEFAULT_REC, { givenBy: personToGivenBy() }),
+        { senvelgo: true, dose: rec.dose, doseTime: rec.doseTime, givenBy: rec.givenBy });
+    } else {
+      doseOverrideDate = date;
+    }
+    return choice;
+  }
+
+  async function confirmExtraMeal() {
+    if (useDemoData) return true;
+    const date = document.getElementById("entryDate").value;
+    if (foodAckDate === date) return true;
+    let rec = entries[date];
+    const fresh = await fetchLatestDay(date, 4000);
+    if (fresh.ok) rec = fresh.rec;
+    const food = rec ? String(rec.food || "").trim() : "";
+    if (!food) { foodAckDate = date; return true; }
+    const who = rec.savedBy || "qualcuno";
+    const choice = await askModal("🍽️ Pappa già registrata",
+      "Per " + (date === todayStr() ? "oggi" : "il " + formatDateIT(date)) + " <b>" + escapeHtml(who) + "</b> ha già registrato:<br>“" + escapeHtml(food) + "”.<br><br>Stai aggiungendo un altro pasto?",
+      [
+        { label: "Sì, aggiungi un altro pasto", value: "yes", style: "primary" },
+        { label: "No, annulla", value: "no" }
+      ]);
+    if (choice !== "yes") return false;
+    foodAckDate = date;
+    adoptRegisteredFood(food);
+    return true;
+  }
+
+  // Se il campo cibo non è stato toccato, lo allineo a quello già registrato
+  function adoptRegisteredFood(food) {
+    const el = document.getElementById("foodInput");
+    const loaded = formLoadedRec ? String(formLoadedRec.food || "").trim() : "";
+    const cur = el.value.trim();
+    if (!cur || cur === loaded) {
+      el.value = food;
+      formLoadedRec = Object.assign({}, formLoadedRec || Object.assign({}, DEFAULT_REC, { givenBy: personToGivenBy() }), { food: food });
+    }
+  }
+
+  async function onFoodFocus() {
+    if (useDemoData) return;
+    const date = document.getElementById("entryDate").value;
+    if (foodAckDate === date) return;
+    const fresh = await fetchLatestDay(date, 4000);
+    const rec = fresh.ok ? fresh.rec : entries[date];
+    const food = rec ? String(rec.food || "").trim() : "";
+    if (!food || document.getElementById("entryDate").value !== date) return;
+    const note = document.getElementById("foodAlreadyNote");
+    note.innerHTML = "🍽️ <span>Pappa già registrata da <b>" + escapeHtml(rec.savedBy || "qualcuno") + "</b>: “" + escapeHtml(food) + "”. Se aggiungi un pasto, scrivilo dopo con “+”.</span>";
+    note.classList.remove("hidden");
+    foodAckDate = date;
+    adoptRegisteredFood(food);
+  }
+
+  const MERGE_FIELDS = ["senvelgo", "dose", "doseTime", "givenBy", "weight", "ketones", "vomit", "lethargy",
+    "mood", "activity", "pee", "peeManual", "water", "appetite", "notes"];
+
+  function normField(f, v) {
+    if (["senvelgo", "vomit", "lethargy", "peeManual"].includes(f)) return !!v;
+    if (["weight", "water", "dose"].includes(f)) { const n = numOrNull(v); return n === null ? "" : n; }
+    return String(v ?? "").trim();
+  }
+
+  function readFormValues() {
+    return {
+      senvelgo: document.getElementById("senvelgoCheck").checked,
+      dose: document.getElementById("doseInput").value || "0.3",
+      doseTime: document.getElementById("doseTimeInput").value || "",
+      givenBy: currentState.givenBy,
+      weight: document.getElementById("weightInput").value,
+      ketones: document.getElementById("ketonesSelect").value,
+      vomit: document.getElementById("vomitCheck").checked,
+      lethargy: document.getElementById("lethargyCheck").checked,
+      mood: currentState.mood,
+      activity: currentState.activity,
+      pee: currentState.pee,
+      peeManual: peeManual,
+      water: document.getElementById("waterInput").value,
+      appetite: currentState.appetite,
+      food: document.getElementById("foodInput").value.trim(),
+      notes: document.getElementById("notesInput").value.trim()
+    };
+  }
+
+  function applyToForm(f, v) {
+    const val = v === null || v === undefined ? "" : v;
+    if (f === "senvelgo" || f === "vomit" || f === "lethargy") {
+      document.getElementById(f === "senvelgo" ? "senvelgoCheck" : (f === "vomit" ? "vomitCheck" : "lethargyCheck")).checked = !!v;
+      updateToggleStyles();
+    } else if (f === "dose") document.getElementById("doseInput").value = val || "0.3";
+    else if (f === "doseTime") document.getElementById("doseTimeInput").value = val;
+    else if (f === "weight") document.getElementById("weightInput").value = val;
+    else if (f === "water") document.getElementById("waterInput").value = val;
+    else if (f === "ketones") document.getElementById("ketonesSelect").value = val;
+    else if (f === "food") document.getElementById("foodInput").value = val;
+    else if (f === "notes") document.getElementById("notesInput").value = val;
+    else if (f === "peeManual") { peeManual = !!v; renderPeeSection(); }
+    else if (["givenBy", "mood", "activity", "pee", "appetite"].includes(f) && val) setChoice(f, val);
+    checkAlerts();
+  }
+
+  // Confronta: com'era il giorno quando l'ho aperto, cosa c'è ora su Google, cosa ho nel modulo.
+  // Ritorna "cancel", il nome di chi ha salvato se ho preso dei suoi dati, oppure null.
+  async function resolveConflicts(date, cloud) {
+    const base = formLoadedRec || Object.assign({}, DEFAULT_REC, { givenBy: personToGivenBy() });
+    const who = cloud.savedBy || (cloud.givenBy === "Gio" ? "Giovanni" : cloud.givenBy) || "l'altra persona";
+    let took = false;
+
+    // 1) Medicina: dose già data da qualcuno dopo che ho aperto il giorno
+    if (!!cloud.senvelgo && !normField("senvelgo", base.senvelgo) && readFormValues().senvelgo) {
+      const c = await doseAlreadyGiven(cloud);
+      if (c === "keep") took = true;
+    }
+
+    // 2) Pappa: registrata da entrambi, in modo diverso
+    const bF = normField("food", base.food), cF = normField("food", cloud.food), mF = normField("food", readFormValues().food);
+    if (cF && cF !== bF && mF !== bF && mF !== cF) {
+      const added = mF.startsWith(bF) ? mF.slice(bF.length).replace(/^\s*\+\s*/, "").trim() : mF;
+      const choice = await askModal("🍽️ Pappa già registrata",
+        "Nel frattempo <b>" + escapeHtml(who) + "</b> ha registrato la pappa di questo giorno:<br>“" + escapeHtml(cF) + "”.<br><br>Tu stai salvando:<br>“" + escapeHtml(mF) + "”.",
+        [
+          { label: "Unisci: tieni tutti i pasti", value: "merge", style: "primary" },
+          { label: "Tieni solo la sua", value: "theirs" },
+          { label: "Usa solo la mia", value: "mine" },
+          { label: "Annulla salvataggio", value: "cancel" }
+        ]);
+      if (choice === "cancel") return "cancel";
+      if (choice === "merge") { applyToForm("food", added && !cF.includes(added) ? cF + " + " + added : cF); took = true; }
+      if (choice === "theirs") { applyToForm("food", cF); took = true; }
+    } else if (cF && cF !== bF && mF === bF) {
+      applyToForm("food", cF);
+      took = true;
+    }
+
+    // 3) Altri campi: tengo quelli che ho cambiato io, prendo quelli che ha cambiato solo l'altro
+    const mine = readFormValues();
+    MERGE_FIELDS.forEach(f => {
+      const c = normField(f, cloud[f]);
+      if (c === "" || c === undefined) return;
+      const b = normField(f, base[f]), m = normField(f, mine[f]);
+      if (c !== b && m === b) { applyToForm(f, cloud[f]); took = true; }
+    });
+    return took ? who : null;
+  }
+
   /* =================== CONNESSIONE GOOGLE: ERRORI CHIARI E DIAGNOSTICA =================== */
 
   let lastSyncError = "";
@@ -3054,6 +3727,12 @@
           ? ["ok", "Visite", j.visits.length + " visite nel foglio “Visite”"]
           : ["warn", "Visite", "Lo script attuale non gestisce il foglio Visite."]);
       } catch (e) { rows.push(["err", "Visite", e.message]); }
+      try {
+        const j = await fetchScriptJson("type=pee");
+        rows.push(Array.isArray(j.pee)
+          ? ["ok", "Pipì", j.pee.length + " pipì nel foglio “Pipì”"]
+          : ["warn", "Pipì", "Lo script attuale non gestisce il foglio Pipì: aggiornalo (le pipì restano sul telefono)."]);
+      } catch (e) { rows.push(["err", "Pipì", e.message]); }
     }
 
     const icon = { ok: "✓", warn: "⚠️", err: "✗" };
